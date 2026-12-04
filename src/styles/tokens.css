@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Bakul 9 — design tokens
+   One source of truth for colour, type, space, grid and motion.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour ---------------------------------------------------------- */
+  /* Warm blacks, not neutral greys: they sit better next to food photography. */
+  --ink-0: #110c02;          /* page */
+  --ink-1: #15130c;          /* raised surface */
+  --ink-2: #1e1a12;          /* inputs, image placeholders */
+  --ink-3: #2c2a29;          /* hover surface */
+
+  --paper: #ede4d3;          /* paper surface (cards, voucher) */
+  --paper-2: #e3d7c0;        /* paper surface, slightly deeper */
+  --text: #ffffff;           /* pure white on dark */
+  --text-2: rgba(255, 255, 255, 0.7);   /* secondary text */
+  --text-3: rgba(255, 255, 255, 0.58);  /* metadata only */
+
+  --gold: #b7946b;           /* single accent; matches the moodboard tile tan */
+  --gold-2: #dfb95e;         /* gold on hover / highlights */
+  --gold-deep: #7d5f33;      /* gold on paper (4.6:1 on --paper) */
+  /* Text gold: vertical, cream-white at the top of the letters warming to gold
+     at the baseline (like light falling on engraved metal). */
+  --gold-gradient: linear-gradient(#dfb95e, #dfb95e);   /* emphasis text: djisamsoe.id solid gold */
+  /* Fill gold (buttons): saturated, lighter top edge, deeper bottom. */
+  --gold-gradient-fill: linear-gradient(281.67deg, #654d2c 0%, #dfd59a 50.09%, #654d2c 100%);   /* djisamsoe.id CTA gradient */
+
+  /* Background texture: quilted leather, as on the brand's pack key visual.
+     32px diamond seams (a dark groove with a hairline catch-light) and a fine
+     grain. Deliberately faint: seen when you look, never in the way. */
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M0 16 16 0 32 16 16 32Z' fill='none' stroke='%23000' stroke-opacity='.42'/%3E%3Cpath d='M1.4 16 16 1.4 30.6 16' fill='none' stroke='%23fff' stroke-opacity='.028'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --line-gold: rgba(183, 148, 107, 0.42);
+
+  --on-paper: #17140f;
+  --on-paper-2: rgba(23, 20, 15, 0.7);
+
+  --focus: #dfb95e;
+
+  /* ---- Typography ------------------------------------------------------ */
+  /* Two families only.
+     The Seasons (Adobe Fonts kit linked in index.html; Regular + Italic used):
+       titles, emphasis, wordmark, quotes.
+     Helvetica: everything else (system font, so no download and no web licence). */
+  --font-serif: "magallanes", "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;  /* headlines (capitals) */  /* headings: djisamsoe.id type */
+  --font-sans: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;   /* body: djisamsoe.id type */
+  --font-dss: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;  /* parent-site chrome */
+
+  /* Fluid scale between 360px and 1600px viewports (ratio ~1.25 → ~1.33). */
+  --fs-display: clamp(2.75rem, 1.5rem + 4.5vw, 6rem);
+  --fs-h1: clamp(2.25rem, 1.3rem + 3vw, 4rem);
+  --fs-h2: clamp(1.75rem, 1.2rem + 1.8vw, 3rem);
+  --fs-h3: clamp(1.3rem, 1.1rem + 0.7vw, 1.85rem);
+  --fs-h4: clamp(1.05rem, 1rem + 0.25vw, 1.25rem);
+  /* Section titles on the home page share one size */
+  --fs-section: clamp(2rem, 1rem + 2.6vw, 3.25rem);
+  --fs-lead: clamp(1.15rem, 1.03rem + 0.5vw, 1.5rem);
+  --fs-body: 1.0625rem;      /* 17px */
+  --fs-small: 0.9375rem;     /* 15px */
+  --fs-meta: 0.8125rem;      /* 13px — never smaller */
+
+  --lh-display: 0.92;
+  --lh-heading: 1.04;
+  --lh-snug: 1.25;
+  --lh-body: 1.6;
+  --lh-ui: 1.4;
+
+  --track-display: -0.025em;
+  --track-heading: -0.015em;
+
+  --measure: 34em;           /* comfortable Indonesian line length (~68ch) */
+  --measure-narrow: 26em;
+
+  /* ---- Space (4px base, named by use) ---------------------------------- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  --section: clamp(5rem, 2.8rem + 8vw, 11rem);       /* between sections */
+  --rhythm: clamp(5.5rem, 3rem + 8.9vw, 12rem);      /* home: one even gap between every section (176px at 1440, 88px on phones) */
+  --section-tight: clamp(3.5rem, 2.4rem + 4vw, 6.5rem);
+
+  /* ---- Grid ------------------------------------------------------------ */
+  --cols: 12;
+  --gutter: clamp(1rem, 0.6rem + 1.1vw, 2rem);
+  --margin: clamp(1.25rem, 0.4rem + 3.4vw, 4.5rem);
+  --max: 1680px;
+  --header-h: 72px;            /* parent-site header (djisamsoe.id) */
+  --header-h-compact: 72px;
+  --warning-h: 56px;           /* parent-site health-warning bar, fixed at the foot */
+  /* Left rail: logo, slide counter and location sit here; nav, titles and
+     descriptions start right after it, so they share one left edge. */
+  --rail: clamp(8.5rem, 4rem + 9vw, 14rem);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* reveals, settles */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* curtains, wipes */
+  --t-fast: 180ms;           /* hover colour */
+  --t-base: 420ms;           /* UI state change */
+  --t-reveal: 1000ms;        /* text/image entering */
+  --t-slow: 1400ms;          /* image unveil */
+
+  --z-header: 50;
+  --z-overlay: 80;
+  --z-intro: 100;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --cols: 6;
+    --header-h: 58px;
+    --header-h-compact: 58px;
+    --warning-h: 64px;
+  }
+}

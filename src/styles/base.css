@@ -1,0 +1,398 @@
+/* ==========================================================================
+   Base: reset, type roles, interactive primitives, motion primitives
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  background: var(--ink-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: transparent;  /* the ink is on <html>; the leather (body::before) sits between */
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-kerning: normal;
+  /* Keep numerals on the line in every font
+     ("Bakul 9", prices, years, times). */
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+/* The leather texture covers the whole page and scrolls with it. It is
+   static on purpose: a moving layer behind the page would make every
+   frosted (backdrop-filter) surface re-render on each frame. Opaque sections
+   that need the same ground (section 2 on the home page) repeat it, aligned
+   to the page through --bg-y (set in home.js). */
+body { position: relative; }
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain), var(--leather);
+}
+
+img, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, h5, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+:where(h1, h2, h3, h4) { font-weight: inherit; font-size: inherit; line-height: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: var(--gold); color: var(--ink-0); }
+
+#main:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--margin);
+  top: 0.75rem;
+  z-index: calc(var(--z-intro) + 1);
+  padding: 0.6rem 1rem;
+  background: var(--paper);
+  color: var(--on-paper);
+  transform: translateY(-160%);
+  transition: transform var(--t-base) var(--ease-out);
+}
+.skip-link:focus { transform: none; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---- Type roles --------------------------------------------------------
+   Serif carries the institution's voice (headlines, quotes, names).
+   Sans carries information (labels, metadata, controls, data). */
+
+.t-display {
+  font-family: var(--font-serif);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: var(--lh-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.t-h1 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: var(--lh-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.t-h2 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.t-h3 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.t-h4 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.t-lead {
+  /* Lead paragraphs are reading text: Helvetica, a step larger than body. */
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.55;
+  max-width: var(--measure);
+}
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); max-width: var(--measure); }
+.t-small { font-size: var(--fs-small); line-height: 1.5; }
+.t-meta {
+  font-size: var(--fs-meta);
+  line-height: var(--lh-ui);
+  color: var(--text-3);
+}
+.t-label {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: var(--lh-ui);
+}
+.t-quote {
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.t-italic { font-style: italic; }
+.t-gold { color: var(--gold); }
+.t-muted { color: var(--text-2); }
+
+/* Emphasis inside headlines: one word in The Seasons, upright, with gold on
+   the letters (same treatment as the first word of the homepage cover title). */
+.accent {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: inherit;
+  color: #dfb95e;   /* one solid gold, same weight as the words around it */
+}
+
+/* Lenis (smooth wheel scrolling): let it own the easing */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Split headlines put each word in its own box; carry the gold onto it. */
+.accent .wi {
+  color: #dfb95e;   /* one solid gold, same weight as the words around it */
+}
+
+/* Regional term: italic on first use, per the language guide. */
+.term { font-style: italic; }
+
+/* Gloss: Saisei's "(den tou)" device, adapted to Indonesian regional terms. */
+.gloss {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15em;
+  font-size: var(--fs-meta);
+  line-height: 1.3;
+  color: var(--text-3);
+}
+.gloss b { font-family: var(--font-sans); font-style: italic; font-weight: 600; font-size: 1.25rem; color: var(--text); }
+
+/* ---- Links & buttons --------------------------------------------------- */
+
+/* Text link: underline grows from the left on hover. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  padding-block: 0.35em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--t-base) var(--ease-out), color var(--t-fast);
+}
+.link:hover { background-size: 0% 1px; background-position: 100% 100%; color: var(--gold-2); }
+.link .arrow { transition: transform var(--t-base) var(--ease-out); }
+.link:hover .arrow { transform: translateX(0.25em); }
+
+/* Primary button: square-cornered, gold rule; gold wipes in on hover. */
+.btn {
+  --btn-fg: var(--text);
+  --btn-bg: var(--gold);
+  --btn-fg-hover: var(--ink-0);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid var(--line-gold);
+  color: var(--btn-fg);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+  overflow: hidden;
+  transition: color var(--t-base) var(--ease-out), border-color var(--t-base);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-bg);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.btn:hover { color: var(--btn-fg-hover); border-color: var(--btn-bg); }
+.btn:hover::before { transform: scaleX(1); transform-origin: left; }
+.btn--solid { --btn-fg: var(--ink-0); background: var(--gold); border-color: var(--gold); }
+.btn--solid::before { background: var(--paper); }
+.btn[disabled] { opacity: 0.5; pointer-events: none; }
+.btn .icon { width: 1.1em; height: 1.1em; }
+
+.icon { width: 1.25rem; height: 1.25rem; flex: none; }
+
+/* Save toggle — the bookmark fills when saved. */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--text);
+  transition: color var(--t-fast);
+}
+.save-btn svg path { fill: transparent; transition: fill var(--t-base) var(--ease-out); }
+.save-btn[aria-pressed="true"] { color: var(--gold-2); }
+.save-btn[aria-pressed="true"] svg path { fill: currentColor; }
+.save-btn:hover { color: var(--gold-2); }
+.save-btn--icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  justify-content: center;
+  background: rgba(17, 12, 2, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---- Forms ------------------------------------------------------------- */
+.field { display: grid; gap: var(--s-2); }
+.field > span { font-size: var(--fs-meta); color: var(--text-3); }
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 2.25rem 0.7rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%23b7946b' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 0.25rem center;
+  font-size: var(--fs-small);
+  color: var(--text);
+  transition: border-color var(--t-fast);
+}
+.select:hover { border-color: var(--gold); }
+.select option { background: var(--ink-1); color: var(--text); }
+
+/* Choice chips: native radios/checkboxes underneath for keyboard + SR. */
+.choice { position: relative; display: inline-flex; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast);
+}
+.choice:hover span { color: var(--text); border-color: var(--gold); }
+.choice input:checked + span { color: var(--ink-0); background: var(--gold); border-color: var(--gold); }
+.choice input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- Media ------------------------------------------------------------- */
+.media {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-2);
+}
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media--4x5 { aspect-ratio: 4 / 5; }
+.media--3x4 { aspect-ratio: 3 / 4; }
+.media--3x2 { aspect-ratio: 3 / 2; }
+.media--16x9 { aspect-ratio: 16 / 9; }
+.media--1x1 { aspect-ratio: 1; }
+.media--21x9 { aspect-ratio: 21 / 9; }
+
+/* Image fade-in once decoded: avoids hard pop-in on slow connections. */
+.media img { opacity: 0; transition: opacity 700ms var(--ease-out); }
+.media img.is-loaded { opacity: 1; }
+
+/* Cinematic grade applied uniformly so mixed sources read as one shoot. */
+.graded img { filter: saturate(0.88) contrast(1.06) brightness(0.92); }
+
+/* ---- Motion primitives -------------------------------------------------
+   Elements start hidden only when JS is running (html.js). */
+
+html.js [data-reveal="rise"] {
+  opacity: 0;
+  transform: translate3d(0, 1.75rem, 0);
+  transition: opacity var(--t-reveal) var(--ease-out), transform var(--t-reveal) var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+html.js [data-reveal="rise"].is-in { opacity: 1; transform: none; }
+
+html.js [data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity var(--t-reveal) var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+html.js [data-reveal="fade"].is-in { opacity: 1; }
+
+/* Headline words rise out of a mask, staggered per line. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.18em 0.06em 0.26em; margin: -0.18em -0.06em -0.26em; }
+.wi { display: inline-block; }
+html.js [data-reveal="lines"] .wi {
+  transform: translate3d(0, 140%, 0);
+  transition: transform 1100ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+html.js [data-reveal="lines"].is-in .wi { transform: none; }
+
+/* Image unveil: a cover wipes upward (Saisei's overlay wipe), the photo settles
+   from a slight zoom. A cover is used instead of clip-path on the element so
+   IntersectionObserver still sees it. */
+html.js [data-reveal="unveil"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--ink-0);
+  transform-origin: 50% 0;
+  transition: transform var(--t-slow) var(--ease-in-out);
+  transition-delay: var(--delay, 0ms);
+  pointer-events: none;
+}
+html.js [data-reveal="unveil"].is-in::after { transform: scaleY(0); }
+html.js [data-reveal="unveil"] img { transform: scale(1.14); transition: transform 1800ms var(--ease-out), opacity 700ms var(--ease-out); transition-delay: var(--delay, 0ms); }
+html.js [data-reveal="unveil"].is-in img { transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.js [data-reveal] { opacity: 1 !important; transform: none !important; }
+  html.js [data-reveal="unveil"]::after { display: none; }
+  html.js [data-reveal] .wi, html.js [data-reveal] img { transform: none !important; }
+}

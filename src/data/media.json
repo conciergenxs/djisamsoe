@@ -1,0 +1,241 @@
+{
+ "sateHand": {
+  "src": "https://images.unsplash.com/photo-1742808838159-1848c1a36209",
+  "page": "https://unsplash.com/photos/meat-skewers-cooking-over-a-hot-grill-sjZwWcUuqko"
+ },
+ "sateGrill": {
+  "src": "https://images.unsplash.com/photo-1603088549155-6ae9395b928f",
+  "page": "https://unsplash.com/photos/grilled-meat-on-charcoal-grill-9tuLDya614I"
+ },
+ "sateDark": {
+  "src": "https://images.unsplash.com/photo-1529563021893-cc83c992d75d",
+  "page": "https://unsplash.com/photos/person-holding-skewered-meat-JZ2QYos2YIg"
+ },
+ "sateGrillSmoke": {
+  "src": "https://images.unsplash.com/photo-1636301175138-08aba8191957",
+  "page": "https://unsplash.com/photos/a-person-is-cooking-food-on-a-grill-IvOrmdDN6N8"
+ },
+ "satePitmaster": {
+  "src": "https://images.unsplash.com/photo-1637424633675-d66646e687f6",
+  "page": "https://unsplash.com/photos/a-man-cooking-food-on-top-of-a-grill-646s8KbS1H0"
+ },
+ "rendangClose": {
+  "src": "https://images.unsplash.com/photo-1606143704849-eb181ba1543a",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-bowl-of-food-on-a-table-bX7UPKH1vxs"
+ },
+ "rendangWok": {
+  "src": "https://images.unsplash.com/photo-1620700791277-d2cec5be17ef",
+  "page": "https://unsplash.com/photos/brown-wooden-ladle-on-black-frying-pan-kDg6Gs1op9U"
+ },
+ "nasiPadangLeaf": {
+  "src": "https://images.unsplash.com/photo-1707529332935-bfa3925f15ac",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-plate-of-food-on-a-banana-leaf-c0JWj9qrAB4"
+ },
+ "gulaiBowl": {
+  "src": "https://images.unsplash.com/photo-1534939561126-855b8675edd7",
+  "page": "https://unsplash.com/photos/skewed-meat-in-bowl-beside-knife-and-fork-al9eh9QkdPA"
+ },
+ "gulaiKuali": {
+  "src": "https://images.unsplash.com/photo-1688084546323-fcd3f9d8389b",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-bowl-of-food-on-a-table-SMXezAFFM-E"
+ },
+ "kualiPots": {
+  "src": "https://images.unsplash.com/photo-1688084442478-3b499d17126f",
+  "page": "https://unsplash.com/photos/a-close-up-of-a-bowl-of-food-on-a-table-voSslbaAVtY"
+ },
+ "kualiTerong": {
+  "src": "https://images.unsplash.com/photo-1688084465062-8813e3eebc7d",
+  "page": "https://unsplash.com/photos/a-bowl-filled-with-food-on-top-of-a-wooden-table-gFmHKBoOJ9g"
+ },
+ "sotoLadle": {
+  "src": "https://images.unsplash.com/photo-1696884422000-0fcd1f115c54",
+  "page": "https://unsplash.com/photos/a-man-standing-over-a-bowl-of-food-on-top-of-a-stove-OzZvFKyTuLk"
+ },
+ "ibuBowl": {
+  "src": "https://images.unsplash.com/photo-1640141862664-6209e5a29372",
+  "page": "https://unsplash.com/photos/a-woman-holding-a-bowl-of-food-under-a-tent--zAyUidk9pg"
+ },
+ "sotoTampah": {
+  "src": "https://images.unsplash.com/photo-1655740005931-3e45da5792b2",
+  "page": "https://unsplash.com/photos/a-plate-of-food-aMnKmj-vAcg"
+ },
+ "kuahSambal": {
+  "src": "https://images.unsplash.com/photo-1680169610391-1c7d1ede96b9",
+  "page": "https://unsplash.com/photos/a-bowl-of-soup-next-to-a-plate-of-food-KOwX-po4dJ4"
+ },
+ "baksoBowl": {
+  "src": "https://images.unsplash.com/photo-1747317368514-590dad462536",
+  "page": "https://unsplash.com/photos/delicious-indonesian-bakso-soup-is-presented-in-a-bowl-sf9RjHD8LtM"
+ },
+ "baksoPot": {
+  "src": "https://images.unsplash.com/photo-1719203368811-0ea5580a06e8",
+  "page": "https://unsplash.com/photos/a-pot-of-boiling-water-with-rocks-in-it-a8ZPw0c0WrQ"
+ },
+ "mieAyam": {
+  "src": "https://images.unsplash.com/photo-1747317277795-0d601795682c",
+  "page": "https://unsplash.com/photos/delicious-bowl-of-indonesian-mie-ayam-6LPo9_fczhI"
+ },
+ "ibuMasak": {
+  "src": "https://images.unsplash.com/photo-1667998753446-99c1521527d1",
+  "page": "https://unsplash.com/photos/a-person-wearing-a-head-scarf-wg9OQMpj4iY"
+ },
+ "joglo": {
+  "src": "https://images.unsplash.com/photo-1632762346768-80b093fc5f38",
+  "page": "https://unsplash.com/photos/a-restaurant-with-stained-glass-windows-and-a-wooden-ceiling-Y1v8trQunMs"
+ },
+ "tampahNasi": {
+  "src": "https://images.unsplash.com/photo-1767429013111-494a1e03f70f",
+  "page": "https://unsplash.com/photos/a-platter-of-rice-egg-and-other-food-items-ZxuHqAwjOa4"
+ },
+ "tahuKuali": {
+  "src": "https://images.unsplash.com/photo-1680173073730-852e0ec93bec",
+  "page": "https://unsplash.com/photos/a-wooden-table-topped-with-bowls-of-food-2CvGJqeZHNw"
+ },
+ "sambalCobek": {
+  "src": "https://images.unsplash.com/photo-1613653739328-e86ebd77c9c8",
+  "page": "https://unsplash.com/photos/cooked-food-on-white-ceramic-plate-goHMSzAtMLQ"
+ },
+ "ayamDaun": {
+  "src": "https://images.unsplash.com/photo-1598800647757-ff3937321069",
+  "page": "https://unsplash.com/photos/vegetable-salad-on-brown-wooden-round-plate-zcxEoLOCTvQ"
+ },
+ "cabaiTangan": {
+  "src": "https://images.unsplash.com/photo-1672239927784-7a5e8bd03d58",
+  "page": "https://unsplash.com/photos/a-person-holding-a-pile-of-red-and-yellow-peppers-DJ8pprudghc"
+ },
+ "mejaBerbagi": {
+  "src": "https://images.unsplash.com/photo-1584455486010-760bd0b28fc2",
+  "page": "https://unsplash.com/photos/cooked-meat-on-blue-ceramic-plate-4ppU7sxgOBE"
+ },
+ "nasiGorengGelap": {
+  "src": "https://images.unsplash.com/photo-1578160112054-954a67602b88",
+  "page": "https://unsplash.com/photos/fried-rice-on-ceramic-plate-kdB88FBL8bs"
+ },
+ "warungMalam": {
+  "src": "https://images.unsplash.com/photo-1704834126688-107e9da84dba",
+  "page": "https://unsplash.com/photos/a-man-sitting-at-a-table-in-the-dark-AGrVjj8Jfbk"
+ },
+ "grillMalam": {
+  "src": "https://images.unsplash.com/photo-1660786442992-1ffb495fd962",
+  "page": "https://unsplash.com/photos/a-man-cooking-food-on-a-grill-OjaieyEGBcE"
+ },
+ "warungKonter": {
+  "src": "https://images.unsplash.com/photo-1643886024293-b5d3d6bf92b2",
+  "page": "https://unsplash.com/photos/a-woman-standing-in-front-of-a-counter-filled-with-food-myxCUwTLO7w"
+ },
+ "bakulAnyaman": {
+  "src": "https://images.unsplash.com/photo-1622198678447-47d574f474e6",
+  "page": "https://unsplash.com/photos/brown-woven-round-basket-with-green-and-brown-leaves-NsSjQx-l5nU"
+ },
+ "rempahTampah": {
+  "src": "https://images.unsplash.com/photo-1707219622063-729d6379d436",
+  "page": "https://unsplash.com/photos/several-bowls-filled-with-different-types-of-seeds-B8uBI_iLbG0"
+ },
+ "toplesRempah": {
+  "src": "https://images.unsplash.com/photo-1721138569305-bb394cb28029",
+  "page": "https://unsplash.com/photos/a-person-reaching-for-a-jar-of-food-on-a-counter-VdrRA54gHKw"
+ },
+ "kendi": {
+  "src": "https://images.unsplash.com/photo-1603955813288-c89f4ad8b1e1",
+  "page": "https://unsplash.com/photos/person-holding-brown-ceramic-pot-pouring-water-on-clear-drinking-glass-LaS7Zm5EHzg"
+ },
+ "tempe": {
+  "src": "https://images.unsplash.com/photo-1716801559545-8f518d16fa3c",
+  "page": "https://unsplash.com/photos/a-close-up-of-some-food-on-a-plate-VI4HvEfl2Aw"
+ },
+ "bumbuBatik": {
+  "src": "https://images.unsplash.com/photo-1655740005902-2436216b82b8",
+  "page": "https://unsplash.com/photos/a-plate-of-food-VtRVn7KijN0"
+ },
+ "banner1": {
+  "local": "/images/cover/banner-1",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ },
+ "banner2": {
+  "local": "/images/cover/banner-2",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ },
+ "banner3": {
+  "local": "/images/cover/banner-3",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ },
+ "pilarKeluarga": {
+  "local": "/images/pilar/keluarga",
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "ext": "webp"
+ },
+ "pilarBerdua": {
+  "local": "/images/pilar/berdua",
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "ext": "webp"
+ },
+ "pilarSendiri": {
+  "local": "/images/pilar/sendiri",
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "ext": "webp"
+ },
+ "aboutHero": {
+  "local": "/images/about/hero",
+  "widths": [
+   800,
+   1280,
+   1920,
+   2185
+  ],
+  "ext": "webp"
+ },
+ "reboBakar": {
+  "local": "/images/tempat/rebo-bakar",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ },
+ "reboWarung": {
+  "local": "/images/tempat/rebo-warung",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ },
+ "reboMalam": {
+  "local": "/images/tempat/rebo-malam",
+  "widths": [
+   800,
+   1280,
+   1672
+  ],
+  "ext": "webp"
+ }
+}
