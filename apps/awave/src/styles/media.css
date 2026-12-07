@@ -1,0 +1,106 @@
+/* Podcast and playlist cards (New on A Wave, /podcast, /playlist): a 16:9
+   picture for a podcast, a sleeve and its vinyl for a playlist, the channel
+   stamp top-right; then the release date, the title and the facts. Hovering
+   sends one wave through the picture (media.js). */
+.nc { --ease: cubic-bezier(.2, .7, .2, 1); display: flex; flex-direction: column; min-width: 0; cursor: pointer; color: var(--ink); }
+.nc-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: var(--ink-2); }
+.nc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* The wave a hover sends through the picture (media.js) needs the picture
+   to run a little past its frame, so it never shows an edge. */
+.nc-img { inset: -4%; width: 108%; height: 108%; max-width: none; }
+.nc-fx { position: absolute; width: 0; height: 0; }
+
+/* Channel stamp, top-right on the picture: "A WAVE" on red, then the channel. */
+.nc-ch {
+  position: absolute; z-index: 3; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 8px; padding-right: 9px;
+  border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 12px -6px rgba(14, 13, 12, .45);
+  font: 600 14px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); transition: background .25s, color .25s;
+}
+.nc-ch i { padding: 6px 7px 5px; font-style: normal; background: var(--red); color: #fff; }
+.nc-ch:hover { background: var(--ink); color: #fff; }
+
+/* Play button, bottom-left on the picture. */
+.nc .pb {
+  position: absolute; z-index: 4; left: 14px; bottom: 14px; width: 56px; height: 56px;
+  background: #fff; border-color: #fff; color: var(--ink); opacity: 1;
+  box-shadow: 0 6px 16px -6px rgba(14, 13, 12, .5);
+  transition: opacity .35s, scale .45s var(--ease), background .25s, border-color .25s, color .25s;
+}
+.nc .pb:hover, .nc .pb.is-on { background: var(--red); border-color: var(--red); color: #fff; }
+
+/* Date, title, facts. */
+.nc-body { display: flex; flex-direction: column; flex: 1; padding-top: 16px; }
+.nc-meta { font: 500 15px/1.2 var(--osw); text-transform: uppercase; color: var(--ink-3); }
+.nc-t { margin-top: 8px; font: 700 clamp(22px, 1.9vw, 28px)/1.04 var(--osw); text-transform: uppercase; transition: color .35s; }
+.nc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 18px; list-style: none; }
+.nc-tags li { padding: 6px 9px 5px; border: 1.5px solid rgba(14, 13, 12, .55); font: 600 13px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em; }
+.nc.is-current .nc-t { color: var(--red-text); }
+
+/* Playlist: the sleeve, its vinyl peeking out on the right. */
+.nc-media--vinyl { aspect-ratio: 5 / 4; overflow: visible; border-radius: 0; background: none; }
+.nc-sleeve {
+  position: absolute; z-index: 2; left: 0; top: 0; height: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: var(--ink-2);
+  box-shadow: 12px 0 24px -12px rgba(14, 13, 12, .6), 0 18px 30px -20px rgba(14, 13, 12, .5);
+  transition: translate .8s var(--ease), rotate .8s var(--ease);
+}
+.nc-sleeve::after {
+  content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .2), transparent 30%, transparent 75%, rgba(14, 13, 12, .16));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.nc-disc {
+  position: absolute; z-index: 1; top: 3%; right: 0; height: 94%; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 14px 26px -12px rgba(14, 13, 12, .7); transition: translate .8s var(--ease);
+}
+.nc-groove {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 46%, rgba(255, 255, 255, .05) 46.5% 47%, transparent 47.5% 70%, rgba(255, 255, 255, .05) 70.5% 71%, transparent 71.5%),
+    repeating-radial-gradient(circle, #131211 0 1px, #1e1c1b 1px 2.2px);
+  box-shadow: inset 0 0 0 3px #0b0a0a;
+  animation: nc-spin var(--spin, 2.4s) linear infinite paused;
+}
+.nc-disc::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 6%, rgba(255, 255, 255, .14) 11%, transparent 18% 50%, rgba(255, 255, 255, .09) 61%, transparent 68%);
+}
+.nc-lbl { position: absolute; inset: 33%; border-radius: 50%; background: var(--red) center / cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.nc-lbl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); translate: -50% -50%; }
+@keyframes nc-spin { to { rotate: 360deg; } }
+.nc--pl.is-current .nc-disc { translate: 8% 0; }
+.nc--pl.is-current .nc-groove { animation-play-state: running; }
+
+@media (hover: hover) {
+  .nc .pb { opacity: 0; scale: .7; }
+  .nc:hover .pb, .nc:has(:focus-visible) .pb, .nc.is-current .pb { opacity: 1; scale: 1; }
+  .nc:hover .nc-t { color: var(--red-text); }
+  .nc--pl:hover .nc-sleeve { translate: -4% 0; rotate: -2deg; }
+  .nc--pl:hover .nc-disc { translate: 8% 0; }
+  .nc--pl:hover .nc-groove { animation-play-state: running; }
+}
+@media (max-width: 860px) {
+  .nc .pb { width: 48px; height: 48px; left: 12px; bottom: 12px; }
+  .nc-ch { top: 10px; right: 10px; font-size: 12px; gap: 6px; padding-right: 7px; }
+  .nc-ch i { padding: 5px 5px 4px; }
+  .nc-t { font-size: 22px; }
+  .nc-meta { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-groove { animation: none !important; }
+  .nc-sleeve, .nc-disc { transition: none !important; }
+}
+
+/* ---------- /podcast and /playlist ---------- */
+.lib { padding: clamp(40px, 5vw, 72px) var(--gut) clamp(64px, 7vw, 96px); }
+.lib-head { display: grid; gap: 14px; margin-bottom: 40px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.crumb { display: flex; align-items: center; gap: 10px; font: 500 18px var(--rob); }
+.crumb i { font-style: normal; opacity: .5; }
+.crumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lib .crumb { color: var(--ink-3); font-size: 16px; }
+.lib-t { font: 700 clamp(48px, 6vw, 96px)/.88 var(--osw); text-transform: uppercase; letter-spacing: -.02em; }
+.lib-t em { font-style: normal; color: var(--red); white-space: nowrap; }
+.lib-head p { color: var(--ink-3); }
+.lib-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 32px; }
+@media (max-width: 1100px) { .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .lib-grid { grid-template-columns: 1fr; gap: 36px; } }

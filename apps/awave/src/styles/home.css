@@ -1,0 +1,392 @@
+/* Landing: banner with each channel's latest episode, stacked channel
+   cards, New on A Wave list, Continue Listening. */
+
+/* ---------- Banner ---------- */
+:root { --bnh: max(560px, calc(100svh - var(--hdr) - var(--phw) - var(--tabbar) - var(--player))); }
+/* The pin is twice the banner's height: the banner sticks for one screen
+   while the channels section (pulled up by the same amount) slides over it. */
+.bn-pin { height: calc(var(--bnh) * 2); }
+.bn {
+  --sel: 96px; --t: clamp(60px, min(7.8vw, 13svh), 116px);
+  position: sticky; top: var(--hdr); overflow: hidden; isolation: isolate; color: #fff; background: var(--ink);
+  height: var(--bnh);
+}
+.bn::after { content: ''; position: absolute; inset: 0; z-index: 5; background: var(--ink); opacity: calc(var(--out, 0) * .75); pointer-events: none; }
+.bn-ld { translate: 0 calc(var(--out, 0) * -110px); opacity: calc(1 - var(--out, 0) * 2.4); }
+.bn-fx { position: absolute; }
+.bn-bg { position: absolute; inset: -28px; z-index: -1; transform: translate3d(var(--px, 0px), var(--py, 0px), 0); transition: transform 1s cubic-bezier(.2, .8, .1, 1); }
+.bn-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; opacity: 0; transform: scale(1.03); }
+.bn-bg img.on { opacity: 1; }
+.bn-grain { position: absolute; inset: -50%; z-index: -1; opacity: .07; pointer-events: none; mix-blend-mode: overlay; background-size: 180px; animation: grain .5s steps(4) infinite; }
+@keyframes grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, 3%); } 100% { transform: translate(3%, 1%); } }
+.bn-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(14, 13, 12, .62), rgba(14, 13, 12, .2) 42%, rgba(14, 13, 12, 0) 62%),
+    linear-gradient(0deg, rgba(14, 13, 12, .9), rgba(14, 13, 12, .35) 24%, rgba(14, 13, 12, 0) 48%);
+}
+.bn-area { position: absolute; inset: 0 0 var(--sel); cursor: grab; touch-action: pan-y; }
+.bn-area.is-drag { cursor: grabbing; }
+
+/* Episode text: each word rises out of its own mask. */
+.bn-ld { position: absolute; z-index: 3; left: var(--gut); bottom: calc(var(--sel) + clamp(56px, 9svh, 88px)); width: min(1120px, 72vw); }
+.bn-out { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.bn-k {
+  display: inline-flex; align-items: center; gap: 10px; padding-right: 12px; border-radius: 8px; overflow: hidden;
+  background: #fff; color: var(--ink); font: 700 clamp(18px, 1.6vw, 22px)/1 var(--osw); text-transform: uppercase; letter-spacing: .02em;
+}
+.bn-k i { padding: 8px 10px 7px; font-style: normal; background: var(--red); color: #fff; }
+.bn-t { margin: 26px 0 24px; font: 700 var(--t)/.86 var(--osw); text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+.bn-d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: 560px; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, .85); }
+.bn-row { display: flex; gap: 12px; margin-top: 38px; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .04em; margin-bottom: -.04em; }
+.w > i { display: inline-block; font-style: normal; }
+.bn-in .w > i { animation: w-in .95s cubic-bezier(.2, .8, .1, 1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.bn-out .w > i { animation: w-out .42s cubic-bezier(.6, 0, .8, .25) both; animation-delay: calc(var(--d, 0) * .3ms); }
+.bn-in .bn-fade { animation: f-in .8s cubic-bezier(.2, .8, .1, 1) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.bn-out .bn-fade { animation: f-out .3s ease both; }
+@keyframes w-in { from { transform: translateY(108%); } }
+@keyframes w-out { to { transform: translateY(-108%); } }
+@keyframes f-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes f-out { to { opacity: 0; } }
+
+/* Tuner bar: its top edge is the signal line. */
+.bn-sel { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--sel); }
+.bn-wave { position: absolute; left: 0; top: -32px; width: 100%; height: calc(100% + 32px); pointer-events: none; }
+.bn-scale { position: absolute; left: var(--gut); right: 150px; top: 0; bottom: 0; }
+.bn-ticks { position: absolute; left: 0; right: 0; top: 40px; height: 16px; }
+.bn-ticks i { position: absolute; top: 50%; width: 1px; height: 5px; margin-top: -2.5px; background: rgba(255, 255, 255, .16); }
+.bn-ticks i.m { height: 11px; margin-top: -5.5px; background: rgba(255, 255, 255, .32); }
+.bn-nums { display: none; }
+.bn-needle { position: absolute; z-index: 1; top: 16px; height: 64px; width: 2px; margin-left: -1px; background: var(--red); box-shadow: 0 0 16px rgba(237, 28, 36, .95); pointer-events: none; }
+.bn-needle::before { content: ''; position: absolute; left: -4px; top: -6px; border: 5px solid transparent; border-top-color: var(--red); }
+.bn-needle.ease { transition: left 1s cubic-bezier(.65, 0, .2, 1); }
+.bn-chip {
+  position: absolute; z-index: 2; top: 48px; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 4px; border-radius: 22px;
+  background: rgba(24, 22, 21, .92); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .2); white-space: nowrap;
+  transition: background .35s, box-shadow .35s, transform .35s cubic-bezier(.2, .8, .1, 1);
+}
+.bn-chip:hover { box-shadow: inset 0 0 0 1.5px #fff; transform: translate(-50%, calc(-50% - 3px)); }
+.bn-chip .th { position: relative; flex: none; width: 36px; height: 36px; }
+.bn-chip .th img { position: absolute; inset: 4px; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.bn-chip .th svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.bn-chip .th circle { fill: none; stroke-width: 2.5; }
+.bn-chip .th .bgc { stroke: rgba(255, 255, 255, .18); }
+.bn-chip .th .pc { stroke: #fff; stroke-dasharray: 113.1; stroke-dashoffset: calc(113.1 * (1 - var(--p, 0))); stroke-linecap: round; }
+.bn-chip b { font: 600 15px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em; }
+.bn-chip[aria-pressed='true'] { background: var(--red); box-shadow: 0 8px 24px rgba(237, 28, 36, .35); }
+.bn-chip[aria-pressed='true'] .bgc { stroke: rgba(255, 255, 255, .35); }
+
+@media (max-width: 860px) {
+  .bn { --sel: 84px; --t: 52px; }
+  .bn-shade { background: linear-gradient(0deg, rgba(14, 13, 12, .94) 14%, rgba(14, 13, 12, .4) 52%, rgba(14, 13, 12, 0) 78%); }
+  .bn-ld { right: var(--gut); width: auto; bottom: calc(var(--sel) + 64px); }
+  .bn-k { font-size: 16px; gap: 8px; padding-right: 9px; }
+  .bn-k i { padding: 6px 8px 5px; }
+  .bn-t { margin: 16px 0 16px; }
+  .bn-d { font-size: 15px; }
+  .bn-row { margin-top: 26px; gap: 10px; }
+  .bn-row .btn { flex: 1; justify-content: center; min-height: 44px; padding: 0 12px; font-size: 13px; }
+  .bn-scale { left: var(--gut); right: var(--gut); }
+  .bn-ticks, .bn-nums, .bn-needle { display: none; }
+  .bn-chip { top: 44px; width: 31.5%; height: 44px; padding: 0 8px 0 4px; gap: 6px; justify-content: flex-start; }
+  .bn-chip, .bn-chip:hover { transform: translateY(-50%); }
+  .bn-chip[data-i='0'] { left: 0 !important; }
+  .bn-chip[data-i='1'] { left: 34.25% !important; }
+  .bn-chip[data-i='2'] { left: 68.5% !important; }
+  .bn-chip .th { width: 34px; height: 34px; }
+  .bn-chip .th img { width: 26px; height: 26px; }
+  .bn-chip b { font-size: 13px; }
+  /* Full name on two lines: A Wave small above the channel. */
+  .bn-chip b { display: flex; flex-direction: column; gap: 3px; line-height: 1; }
+  .bn-chip b span { font-size: 10px; opacity: .75; }
+
+}
+
+/* ---------- Pick Your Channel: cards stack as you scroll ---------- */
+.chs { position: relative; z-index: 1; margin-top: calc(var(--bnh) * -1); padding: clamp(48px, 5vw, 72px) 0 clamp(64px, 6vw, 96px); background: var(--ink); }
+.chs-head { padding: 0 var(--gut) 40px; }
+.chs-head .h2 { white-space: nowrap; }
+/* Heading words rise out of their masks, like the banner's headline. */
+.rise[data-reveal] { opacity: 1; transform: none; }
+.rise .w > i { transform: translateY(108%); transition: transform 1s cubic-bezier(.2, .8, .1, 1) calc(var(--d, 0) * 1ms); }
+.rise.is-in .w > i, html:not(.js) .rise .w > i { transform: none; }
+
+/* ---------- Hand-off from the banner ---------- */
+/* The sheet comes in at an angle and levels out as it covers the banner.
+   It pivots on its top-right corner, so the tilt only ever dips below the
+   section's top edge and never reaches into the banner. */
+/* overflow-x: clip keeps the oversized sheet from widening the page (and
+   zooming it out on phones) without breaking the sticky cards inside. */
+.chs { background: none; isolation: isolate; overflow-x: clip; }
+.chs::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 50vh; bottom: 0; background: var(--ink); }
+.chs-sheet {
+  position: absolute; z-index: -1; left: -14vw; right: -14vw; top: 0; height: 100vh; background: var(--ink);
+  transform-origin: 100% 0; rotate: calc((1 - var(--out, 1)) * -5deg); will-change: rotate;
+}
+.chs-head { transform-origin: 100% 0; rotate: calc((1 - var(--out, 1)) * -5deg); }
+
+/* Frequency scale on the sheet's edge: hairline rule, fine ticks every
+   0.2 MHz, longer ones every MHz, numbers every 2 MHz, all fading out
+   towards the sides. The red needle sits above the chip the visitor was
+   on, and the scale comes to rest on that channel's frequency. */
+.chs-ruler {
+  position: absolute; left: 14vw; right: 14vw; top: 0; height: 30px; overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.chs-ruler-in {
+  position: absolute; left: 0; top: 0; height: 100%; will-change: transform;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 40px) 0 0 / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .2) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
+}
+.chs-ruler-in span { position: absolute; top: 12px; translate: -50% 0; font: 500 10px var(--osw); letter-spacing: .06em; color: rgba(255, 255, 255, .38); }
+.chs-needle { position: absolute; top: 0; width: 2px; height: 15px; margin-left: -1px; background: var(--red); box-shadow: 0 0 14px rgba(237, 28, 36, .9); }
+.chs-needle::before { content: ''; position: absolute; left: -3px; top: -1px; border: 4px solid transparent; border-top-color: var(--red); }
+
+/* The first channel card arrives after the sheet: it trails behind, tilted
+   further, then catches up and settles into its own angle. */
+.chs .cd:first-child { will-change: translate, transform; translate: 0 calc((1 - var(--cin, 1)) * 64vh); transform: rotate(calc((1 - var(--cin, 1)) * 8deg)); }
+
+/* The banner sinks back behind the sheet. */
+.bn { scale: calc(1 - var(--out, 0) * .1); border-radius: calc(var(--out, 0) * 28px); }
+
+@media (max-width: 860px) {
+  .chs-sheet, .chs-head { rotate: calc((1 - var(--out, 1)) * -8deg); }
+  .chs-ruler { -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn { scale: none; border-radius: 0; }
+  .chs .cd:first-child, .chs-head, .chs-sheet { translate: none; transform: none; rotate: none; }
+}
+.chs-stack { display: grid; gap: 48px; padding: 0 var(--gut); }
+.cd {
+  position: sticky; top: calc(var(--hdr) + 24px + var(--i) * 28px);
+  width: min(1328px, 100%); margin: 0 auto; border-radius: 20px;
+  rotate: var(--tilt); cursor: pointer;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, .3); transition: rotate .5s cubic-bezier(.2, .7, .2, 1);
+}
+.cd:hover { rotate: 0deg; }
+/* The channel name's link covers the whole card; play buttons sit above it. */
+.cd-name a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.cd-name a:focus-visible { outline: none; }
+.cd:has(.cd-name a:focus-visible) { outline: 3px solid var(--red); outline-offset: 4px; }
+.cd .pb { position: relative; z-index: 2; }
+.cd .btn { pointer-events: none; }
+
+/* Channel card: white, name on top, the photo with the channel's line filling the rest. */
+.cd { display: flex; flex-direction: column; height: clamp(480px, 66vh, 640px); padding: 22px 22px 22px; background: #fff; color: var(--ink); }
+.cd-hd { display: flex; align-items: center; gap: 24px; padding: 2px 6px 18px; }
+.cd-name { min-width: 0; font: 700 clamp(44px, 4.6vw, 72px)/.9 var(--osw); text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
+.cd-name span { color: var(--red); }
+.cd-hd .btn { flex: none; margin-left: auto; }
+.cd-scr { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: var(--ink-2); color: #fff; }
+.cd-scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.cd:hover .cd-scr img { transform: scale(1.04); }
+.cd-scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(15deg, rgba(14, 13, 12, .75), transparent 50%); pointer-events: none; }
+.cd-cap { position: absolute; z-index: 1; left: 28px; bottom: 24px; max-width: 560px; font: 600 clamp(24px, 2.4vw, 38px)/1.08 var(--osw); text-wrap: balance; }
+
+/* ---------- Paper sections ---------- */
+.paper { background: var(--paper); color: var(--ink-2); isolation: isolate; }
+
+/* ---------- Hand-off from the channels ----------
+   The paper overlaps the end of the ink by --lap and rises over it as a
+   sheet: tilted at first (pivoting on its top-left corner, mirroring the
+   channels' sheet), level by the time its edge is a third of the way up.
+   The cards sink back underneath, like the banner does. The sheet and the
+   paper ground sit at z-index -3, under the list's rules (-2) and its
+   picture (-1). */
+/* Home only: other pages start their paper on their own. */
+.chs, .chs + .paper { --lap: 30vh; }
+.chs { padding-bottom: calc(clamp(64px, 6vw, 96px) + var(--lap)); }
+.chs + .paper { position: relative; z-index: 2; margin-top: calc(var(--lap) * -1); background: none; overflow-x: clip; }
+.chs + .paper::before { content: ''; position: absolute; z-index: -3; left: 0; right: 0; top: 50vh; bottom: 0; background: var(--paper); }
+.nw-sheet {
+  position: absolute; z-index: -3; left: -14vw; right: -14vw; top: 0; height: 100vh; background: var(--paper);
+  transform-origin: 0 0; rotate: calc((1 - var(--pin, 1)) * 5deg); will-change: rotate;
+}
+.chs-stack .cd { scale: calc(1 - var(--sink, 0) * .08); }
+.nw-ruler { border-top-color: rgba(14, 13, 12, .2); }
+.nw-ruler .chs-ruler-in {
+  background:
+    repeating-linear-gradient(90deg, rgba(14, 13, 12, .45) 0 1px, transparent 1px 40px) 0 0 / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, rgba(14, 13, 12, .18) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
+}
+.nw-ruler .chs-ruler-in span { color: rgba(14, 13, 12, .4); }
+.nw-ruler .chs-needle { box-shadow: 0 0 10px rgba(237, 28, 36, .5); }
+@media (max-width: 860px) {
+  .nw-sheet { rotate: calc((1 - var(--pin, 1)) * 8deg); }
+  .nw-ruler { -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nw-sheet { rotate: none; }
+  .chs-stack .cd { scale: none; }
+}
+.nw { padding: clamp(64px, 7vw, 96px) var(--gut) 72px; }
+.rows { border-top: 1px solid var(--line-l); }
+.row {
+  position: relative; display: grid; grid-template-columns: 56px 96px minmax(0, 1fr) 140px 190px 140px 52px; align-items: center; gap: 24px;
+  padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line-l); transition: background .25s;
+}
+.row:hover, .row.is-current { background: linear-gradient(90deg, rgba(237, 28, 36, .12), transparent); }
+.row-n { font: 500 22px var(--osw); color: var(--grey-2); padding-left: 4px; }
+.row-th { width: 96px; height: 96px; border-radius: 12px; overflow: hidden; background: #ddd; }
+.row-th img { width: 100%; height: 100%; object-fit: cover; }
+.row-t { font: 600 clamp(22px, 2.1vw, 30px)/1.1 var(--osw); text-transform: uppercase; }
+.row-ch { font-size: 15px; color: var(--ink-3); }
+a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.row-m { font-size: 14px; color: var(--grey-2); }
+.row .pb { color: var(--ink-2); }
+
+/* New on A Wave: one list, podcasts and playlists mixed (media.js).
+   Each row: number, title, then its kind and channel. At rest it's still.
+   Under the pointer the other rows fall back, the picture comes up behind
+   the title, and one wave bends picture and title together, the title
+   inverted against the picture. The row that plays keeps its wave.
+   One grid for every row: number, title, then kind and channel in a column
+   of their own, so every row lines up. */
+.nw-t { margin-bottom: 12px; color: var(--ink); }
+.nl { position: relative; list-style: none; }
+.nl-r {
+  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) 288px 44px; align-items: center; column-gap: clamp(16px, 2vw, 32px);
+  padding: clamp(22px, 2.1vw, 32px) 0; cursor: pointer;
+}
+.nl-i { position: relative; flex: none; display: flex; align-items: center; width: 48px; height: 44px; }
+.nl-n { font: 500 15px/1 var(--osw); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.nl-i .pb {
+  position: absolute; left: 0; top: 0; width: 44px; height: 44px; border: 0; background: var(--red); color: #fff; opacity: 0; scale: .6;
+  transition: opacity .2s, scale .35s cubic-bezier(.2, .7, .2, 1), background .2s;
+}
+.nl-i .pb svg { width: 15px; height: 15px; }
+.nl-i .pb:hover, .nl-i .pb.is-on { background: var(--red-dark); transform: none; }
+/* The way to the item's channel: a button cut like the tags (rounded
+   square, ink outline), with a small arrow in it. On the hot row it fills
+   red and the arrow passes through: out on the right, back in from the left. */
+.nl-go {
+  justify-self: end; display: grid; place-items: center; overflow: hidden; width: 44px; height: 44px; border-radius: 8px;
+  border: 1.5px solid var(--ink); color: var(--ink); transition: background .25s, border-color .25s, color .25s, opacity .35s;
+}
+.nl-go svg { width: 18px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.nl-r.is-hot .nl-go { background: var(--red); border-color: var(--red); color: #fff; }
+.nl-r.is-hot .nl-go svg { animation: nl-through .5s cubic-bezier(.6, 0, .2, 1); }
+@keyframes nl-through { 0% { translate: 0 0; } 45% { translate: 30px 0; } 46% { translate: -30px 0; } 100% { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .nl-r.is-hot .nl-go svg { animation: none; } }
+.nl-go:hover { background: var(--red-dark) !important; border-color: var(--red-dark) !important; }
+.nl-th { display: none; }
+.nl-t { min-width: 0; font: 700 clamp(30px, 3.8vw, 58px)/.95 var(--osw); text-transform: uppercase; letter-spacing: -.005em; color: var(--ink); padding-top: .04em; white-space: nowrap; }
+.nl-m { display: flex; align-items: center; gap: 44px; }
+.nl-m .nc-ch { position: static; box-shadow: none; outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+
+/* The kind: an ink tag whose mark moves only when the row is hot or plays. */
+.nl-k {
+  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 1px 9px 0 8px; border-radius: 6px;
+  background: var(--ink); color: #fff; font: 600 14px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em;
+}
+.nl-g { flex: none; display: block; }
+.nl-k--pl .nl-g {
+  width: 14px; height: 14px; border-radius: 50%; animation: nc-spin 1.6s linear infinite paused;
+  background:
+    radial-gradient(circle, #fff 0 9%, var(--red) 10% 32%, transparent 33%),
+    conic-gradient(#4a4846, #121110 25%, #4a4846 50%, #121110 75%, #4a4846);
+}
+.nl-k--pod .nl-g { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.nl-k--pod .nl-g b { width: 2px; height: 100%; border-radius: 1px; background: #fff; transform-origin: bottom; scale: 1 var(--h); }
+.nl-k--pod .nl-g b:nth-child(1) { --h: .45; --d: .42s; }
+.nl-k--pod .nl-g b:nth-child(2) { --h: .95; --d: .31s; }
+.nl-k--pod .nl-g b:nth-child(3) { --h: .6; --d: .5s; }
+.nl-k--pod .nl-g b:nth-child(4) { --h: .8; --d: .37s; }
+@keyframes nl-vu { from { scale: 1 .2; } to { scale: 1 1; } }
+:is(.nl-r.is-hot, .nl-r.is-current) .nl-k--pl .nl-g { animation-play-state: running; }
+:is(.nl-r.is-hot, .nl-r.is-current) .nl-k--pod .nl-g b { animation: nl-vu var(--d) ease-in-out infinite alternate; }
+
+/* Under the pointer, and while playing. */
+/* The other rows fade by their contents, not the row itself: a faded row
+   would isolate the hot title's blend and flash it white. */
+.nl-n, .nl-t, .nl-m { transition: opacity .35s; }
+.nl.is-hot .nl-r:not(.is-hot) :is(.nl-n, .nl-t, .nl-m, .nl-go) { opacity: .22; }
+
+/* Rules: hairlines between rows, none above the first or under the last;
+   the hot row is framed by an ink rule on both sides.
+   They are drawn under the picture (z-index -2, the picture is -1), so the
+   picture passes over them instead of being cut. */
+.nl-r::before, .nl-r::after { content: ''; position: absolute; z-index: -2; left: 0; right: 0; height: 1px; pointer-events: none; transition: background .25s, opacity .25s; }
+.nl-r::after { bottom: 0; background: rgba(14, 13, 12, .18); }
+.nl-r::before { top: -1px; background: var(--ink); opacity: 0; }
+.nl-r:last-of-type:not(.is-hot)::after { opacity: 0; }
+.nl-r.is-hot::after { background: var(--ink); }
+
+/* Entrance (see mountNewList): rows come in one after another. Rule drawn
+   from the left, the title rises, then the tags and the arrow. */
+.nl.is-pre .nl-r::after { scale: 0 1; transform-origin: 0 0; }
+.nl.is-pre :is(.nl-n, .nl-t, .nl-m, .nl-go) { opacity: 0; translate: 0 26px; }
+.nl.is-pre.is-in .nl-r::after { scale: 1 1; transition: scale 1s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms); }
+.nl.is-pre.is-in :is(.nl-n, .nl-t, .nl-m, .nl-go) {
+  opacity: 1; translate: 0 0;
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + var(--o, 0ms)), translate .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + var(--o, 0ms));
+}
+.nl.is-pre .nl-t { --o: 80ms; }
+.nl.is-pre :is(.nl-m, .nl-go) { --o: 200ms; }
+.nl-r.is-hot:not(:first-child)::before { opacity: 1; }
+.nl-r.is-hot .nl-n, .nl-r.is-current .nl-n { opacity: 0; }
+.nl-r.is-hot .pb, .nl-r.is-current .pb { opacity: 1; scale: 1; }
+.nl-r.is-hot .nl-t { color: #fff; mix-blend-mode: difference; }
+.nl-r.is-current:not(.is-hot) .nl-t { color: var(--red); }
+
+/* The picture behind the hot row, following the pointer: over the rules and
+   the waveform, under the words. */
+.nl-fl {
+  position: absolute; z-index: -1; left: 0; top: 0; width: clamp(300px, 28vw, 420px); aspect-ratio: 16 / 9; pointer-events: none;
+  translate: -50% -50%; opacity: 0; scale: .5; transition: opacity .25s, scale .5s cubic-bezier(.2, .7, .2, 1), width .4s, aspect-ratio .4s;
+}
+.nl-fl[data-kind="pl"] { width: clamp(240px, 21vw, 320px); aspect-ratio: 1; }
+.nl-fl.is-on { opacity: 1; scale: 1; }
+.nl-fl-in { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+.nl-fl img { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; object-fit: cover; opacity: 0; transition: opacity .3s; filter: url(#nl-wave); }
+.nl-fl img.on { opacity: 1; }
+.nl-fx { position: absolute; width: 0; height: 0; }
+
+@media (max-width: 860px) {
+  .nl .nl-r { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; row-gap: 10px; padding: 14px 0; align-items: center; }
+  .nl-i { display: contents; }
+  .nl-n, .nl-go { display: none; }
+  .nl-th { display: block; grid-area: 1 / 1 / 3 / 2; width: 72px; height: 72px; object-fit: cover; }
+  .nl .nl-i .pb { position: static; grid-area: 1 / 1 / 3 / 2; place-self: center; opacity: 1; scale: 1; width: 40px; height: 40px; background: rgba(14, 13, 12, .55); }
+  .nl .nl-i .pb.is-on { background: var(--red); }
+  .nl .nl-t { grid-area: 1 / 2; font-size: 24px; white-space: normal; }
+  .nl .nl-m { grid-area: 2 / 2; margin: 0; gap: 16px; }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1100px) {
+  .row { grid-template-columns: 44px 80px minmax(0, 1fr) 130px 52px; }
+  .row-th { width: 80px; height: 80px; }
+  .row-ch, .row-m { grid-column: 3; grid-row: 2; margin-top: -12px; font-size: 14px; }
+  .row-m { grid-column: 4; }
+  .row-type { grid-column: 4; grid-row: 1; }
+  .row .pb { grid-column: 5; grid-row: 1 / span 2; }
+  .row-th { grid-row: 1 / span 2; }
+  .row-n { grid-row: 1 / span 2; }
+}
+@media (max-width: 860px) {
+  .chs-head .h2 { white-space: normal; }
+  .chs-stack { gap: 28px; }
+  .cd { top: calc(var(--hdr) + 16px + var(--i) * 18px); }
+  .cd .btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
+  .cd { height: auto; padding: 18px 14px 14px; }
+  .cd-hd { flex-wrap: wrap; gap: 14px; padding: 2px 4px 16px; }
+  .cd-name { flex-basis: 100%; font-size: min(10.5vw, 44px); }
+  .cd-hd .btn { margin: 0; }
+  .cd-scr { flex: none; height: 260px; }
+  .cd-cap { left: 16px; right: 16px; bottom: 14px; font-size: 21px; }
+  .row { grid-template-columns: 64px minmax(0, 1fr) 48px; gap: 4px 14px; padding: 14px 0; }
+  .row-n { display: none; }
+  .row-th { width: 64px; height: 64px; grid-column: 1; grid-row: 1 / span 3; }
+  .row-t { grid-column: 2; grid-row: 1; }
+  .row-type { grid-column: 2; grid-row: 2; }
+  .row-ch, .row-m { grid-column: 2; grid-row: 3; margin: 0; font-size: 13px; }
+  .row-m { justify-self: end; }
+  .row .pb { grid-column: 3; grid-row: 1 / span 3; width: 46px; height: 46px; }
+}

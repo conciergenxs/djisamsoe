@@ -1,0 +1,68 @@
+/* Player bar, fixed above the tab bar and the health warning. */
+.pl {
+  position: fixed; z-index: 42; left: 0; right: 0; bottom: calc(var(--phw) + var(--tabbar)); height: var(--player);
+  display: grid; grid-template-columns: 56px minmax(0, 300px) auto minmax(0, 1fr) auto; align-items: center; gap: 20px;
+  padding: 0 var(--gut); background: var(--ink-2); color: #fff; border-top: 2px solid var(--red);
+  animation: pl-in .35s cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes pl-in { from { transform: translateY(100%); } }
+.pl-th { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+.pl-info { min-width: 0; }
+/* The song big; its artist and the playlist it's from underneath. */
+.pl-title { font: 700 20px/1.15 var(--osw); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0; }
+.pl-song { color: #fff; }
+.pl-song[href]:hover { color: var(--red); }
+.pl-sub { display: flex; gap: 10px; margin-top: 2px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.pl-by { flex: none; color: rgba(255, 255, 255, .9); font-weight: 500; }
+.pl-from { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, .55); }
+.pl-from:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pl-th { transition: opacity .3s; }
+.pl-ctl { display: flex; align-items: center; gap: 6px; }
+.pl-skip { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; opacity: .8; }
+.pl-skip:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+.pl-toggle { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--red); }
+.pl-toggle:hover { background: var(--red-dark); }
+/* Waiting for the song to load: the button breathes. */
+.pl-toggle.is-loading { animation: pl-wait 1s ease-in-out infinite alternate; }
+@keyframes pl-wait { to { background: var(--red-dark); scale: .92; } }
+@media (prefers-reduced-motion: reduce) { .pl-toggle.is-loading { animation: none; opacity: .7; } }
+.pl-toggle .i-pause { display: none; }
+.pl-toggle.is-on .i-play { display: none; }
+.pl-toggle.is-on .i-pause { display: block; }
+.pl-seek { display: flex; align-items: center; gap: 12px; font-size: 12px; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+/* The seek line, shared by the music bar and the video player (seekline.js):
+   rail, fill and knob, with the range input on top (transparent) for
+   dragging, clicking and the keyboard. The fill is a tall transparent box
+   with the line painted across its middle, so the wave filter has room to
+   bend it up and down. */
+.sk { position: relative; display: block; flex: 1; min-width: 80px; height: 28px; --lh: 4px; }
+.sk-rail, .sk-fill { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.sk-rail { left: 7px; right: 7px; background: linear-gradient(transparent calc(50% - var(--lh) / 2), rgba(255, 255, 255, .22) 0 calc(50% + var(--lh) / 2), transparent 0); }
+.sk-fill { left: 7px; width: 0; background: linear-gradient(transparent calc(50% - var(--lh) / 2), var(--red) 0 calc(50% + var(--lh) / 2), transparent 0); }
+.sk-knob {
+  position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; pointer-events: none;
+  background: var(--red); border: 2px solid #fff; box-shadow: 0 0 10px rgba(237, 28, 36, .55); transition: scale .2s;
+}
+.sk:hover .sk-knob, .sk:has(:focus-visible) .sk-knob { scale: 1.25; }
+.sk-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.sk-range::-webkit-slider-runnable-track { height: 100%; background: none; }
+.sk-range::-moz-range-track { height: 100%; background: none; }
+.sk-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 100%; opacity: 0; }
+.sk-range::-moz-range-thumb { width: 14px; height: 100%; border: 0; opacity: 0; }
+.pl-range:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+.pl-close { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; opacity: .7; }
+.pl-close:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+
+@media (max-width: 767px) {
+  .pl { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; padding: 0 12px; }
+  .pl-th { width: 44px; height: 44px; }
+  .pl-title { font-size: 16px; }
+  .pl-skip { display: none; }
+  .pl-title { font-size: 17px; }
+  .pl-toggle { width: 44px; height: 44px; }
+  .pl { border-top: 0; }
+  .pl-seek { position: absolute; left: 0; right: 0; top: 0; gap: 0; }
+  .pl-now, .pl-dur { display: none; }
+  .pl .sk { height: 14px; --lh: 3px; }
+  .pl .sk-knob { width: 10px; height: 10px; margin-top: -5px; border-width: 1.5px; }
+}
