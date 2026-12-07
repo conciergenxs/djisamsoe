@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Memuat…</title>
+  <script>
+    // Static hosts only know the files they hold, so a deep link such as
+    // /awave/mild lands here. Hand it to its app, which puts the address back
+    // (restoreDeepLink in each app's src/lib/base.js).
+    (function () {
+      var p = location.pathname;
+      var m = p.match(/^(.*?\/(awave|bakul9))(\/.*)?$/);
+      if (m) location.replace(m[1] + '/?__p=' + encodeURIComponent((m[3] || '/') + location.search + location.hash));
+      else location.replace(p.replace(/\/[^/]*$/, '/') || '/');
+    })();
+  </script>
+</head>
+<body></body>
+</html>

@@ -1,0 +1,1 @@
+import{E as e,T as t}from"./index-HdXz3VzD.js";var n=n=>{t(n),e(n)};export{n as t};

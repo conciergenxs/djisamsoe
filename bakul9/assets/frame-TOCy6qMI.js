@@ -1,0 +1,13 @@
+import{A as e,M as t}from"./index-HdXz3VzD.js";var n=(e,t)=>(n,r)=>{let i=r*Math.PI/180;return`${(e+n*Math.cos(i)).toFixed(2)} ${(t+n*Math.sin(i)).toFixed(2)}`},r=(e,t,n,r)=>r.map(r=>`M${e(t,r)}L${e(n,r)}`).join(``),i=(()=>{let e=n(.5,.5),t=((e,t)=>Math.asin(t/e)*180/Math.PI)(36,11);return[`<path d="M80 .75H12.75A12 12 0 0 1 .75 12.75V80" stroke-width="1.5"/>`,`<path d="M80 6.5H17.47A18 18 0 0 1 6.5 17.47V80" stroke-width="0.7"/>`,`<path d="M50 11.5H22A24.15 24.15 0 0 1 11.5 22V50" stroke-width="0.7"/>`,`<path d="M${e(36,t)}A36 36 0 0 1 ${e(36,90-t)}" stroke-width="0.9"/>`,`<path d="${r(e,27.5,33.5,[30,45,60])}${r(e,29.5,33.5,[37.5,52.5])}" stroke-width="0.7"/>`,`<circle cx="50" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="50" r="1.1" fill="currentColor" stroke="none"/>`,`<path d="M3.6 1.6 5.6 3.6 3.6 5.6 1.6 3.6Z" fill="currentColor" stroke="none"/>`].join(``)})(),a=(()=>{let e=n(40,.75),t=Array.from({length:13},(e,t)=>15+t*12.5);return[`<path d="M${e(22,0)}A22 22 0 0 1 ${e(22,180)}" stroke-width="1.5"/>`,`<path d="M${e(25.5,0)}A25.5 25.5 0 0 1 ${e(25.5,180)}" stroke-width="0.6"/>`,`<path d="M${e(4.5,0)}A4.5 4.5 0 0 1 ${e(4.5,180)}Z" fill="currentColor" stroke="none"/>`,`<path d="${r(e,8,18,t.filter((e,t)=>t%2==0))}${r(e,8,14.5,t.filter((e,t)=>t%2))}" stroke-width="0.7"/>`,`<path d="M40 26.25V29.5" stroke-width="0.6"/>`,`<path d="M40 29.5 42.2 31.7 40 33.9 37.8 31.7Z" fill="currentColor" stroke="none"/>`].join(``)})(),o=e=>`<defs><linearGradient id="${e}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfd59a"/><stop offset=".5" stop-color="#dfb95e"/><stop offset="1" stop-color="#7d5f33"/></linearGradient></defs>`,s=(n,r=``)=>e`<svg class="${r}" width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="url(#${n})" style="color:#dfb95e" aria-hidden="true">${t(o(n)+i)}</svg>`,c=(n,r=``)=>e`<svg class="${r}" width="80" height="36" viewBox="0 0 80 36" fill="none" stroke="url(#${n})" style="color:#dfb95e" aria-hidden="true">${t(o(n)+a)}</svg>`,l=({id:n=`fr`,className:r=``}={})=>{let s=r=>e`<div class="fr-corner fr-corner--${r}">
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="url(#${n}-${r})" style="color:#dfb95e">${t(o(`${n}-${r}`)+i)}</svg>
+    <span class="fr-arm fr-arm--h"></span>
+    <span class="fr-arm fr-arm--v"></span>
+  </div>`;return e`<div class="frame ${r}" aria-hidden="true">
+    ${s(`l`)}
+    <div class="fr-crest">
+      <span class="fr-arm fr-arm--in"></span>
+      <svg width="80" height="36" viewBox="0 0 80 36" fill="none" stroke="url(#${n}-c)" style="color:#dfb95e">${t(o(`${n}-c`)+a)}</svg>
+      <span class="fr-arm fr-arm--out"></span>
+    </div>
+    ${s(`r`)}
+  </div>`};export{c as n,l as r,s as t};
