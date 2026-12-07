@@ -1,18 +1,14 @@
 {
-  "name": "bakul-9",
+  "name": "djisamsoe-sites",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "description": "Bakul 9 — microsite panduan kuliner (pratinjau frontend)",
+  "description": "Microsites for the Sampoerna brand sites, one folder per app under apps/",
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "devDependencies": {
-    "vite": "^8.4.0"
-  },
-  "dependencies": {
-    "lenis": "^1.3.30"
+    "dev:bakul9": "npm run dev -w apps/bakul9",
+    "build:bakul9": "npm run build -w apps/bakul9",
+    "dev:awave": "npm run dev -w apps/awave",
+    "build:awave": "npm run build -w apps/awave"
   }
 }
