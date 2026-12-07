@@ -1,4 +1,5 @@
 import { prefersReducedMotion, announce } from './dom.js';
+import { strip } from './base.js';
 
 /**
  * Small History-API router.
@@ -26,14 +27,15 @@ export const defineRoutes = (list) => { routes = list.map((r) => ({ ...r, ...com
 export const onAfterNavigate = (fn) => after.push(fn);
 
 const match = (pathname) => {
+  const path = strip(pathname);
   for (const r of routes) {
-    const m = pathname.match(r.re);
+    const m = path.match(r.re);
     if (m) return { route: r, params: Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])])) };
   }
   return { route: routes.find((r) => r.path === '*'), params: {} };
 };
 
-const context = (url, params) => ({ params, query: url.searchParams, hash: url.hash, path: url.pathname });
+const context = (url, params) => ({ params, query: url.searchParams, hash: url.hash, path: strip(url.pathname) });
 
 async function render({ restoreScroll = null } = {}) {
   const id = ++navId;

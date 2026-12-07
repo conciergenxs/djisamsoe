@@ -1,9 +1,11 @@
+import { restoreDeepLink } from './lib/base.js';
 import { defineRoutes, startRouter, onAfterNavigate } from './lib/router.js';
 import { renderHeader, renderFooter, renderFixed } from './components/chrome.js';
 import { mountPlayer } from './components/player-bar.js';
 import { mountWatch } from './components/watch.js';
 import { initSmoothScroll } from './lib/smooth.js';
 
+restoreDeepLink();
 document.documentElement.classList.add('js');
 
 defineRoutes([

@@ -1,3 +1,5 @@
+import { rebase } from './base.js';
+
 /**
  * Minimal, safe string templating.
  * Interpolated values are HTML-escaped unless they come from another `html`
@@ -19,7 +21,7 @@ const serialize = (v) => {
 };
 
 export const html = (strings, ...values) =>
-  new SafeHTML(strings.reduce((out, s, i) => out + s + (i < values.length ? serialize(values[i]) : ''), ''));
+  new SafeHTML(rebase(strings.reduce((out, s, i) => out + s + (i < values.length ? serialize(values[i]) : ''), '')));
 
 export const raw = (s) => new SafeHTML(String(s));
 

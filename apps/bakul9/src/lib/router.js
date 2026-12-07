@@ -1,4 +1,5 @@
 import { prefersReducedMotion, announce } from './dom.js';
+import { strip } from './base.js';
 import { jumpTo, scrollToEl } from './smooth-scroll.js';
 
 /**
@@ -35,8 +36,9 @@ export const onBeforeNavigate = (fn) => hooks.before.push(fn);
 export const onAfterNavigate = (fn) => hooks.after.push(fn);
 
 const match = (pathname) => {
+  const path = strip(pathname);
   for (const r of routes) {
-    const m = pathname.match(r.re);
+    const m = path.match(r.re);
     if (m) return { route: r, params: Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])])) };
   }
   return { route: routes.find((r) => r.path === '*'), params: {} };
@@ -54,7 +56,7 @@ async function render({ restoreScroll = null, transition = true } = {}) {
   const url = new URL(location.href);
   const { route, params } = match(url.pathname);
   const main = document.getElementById('main');
-  const ctx = { params, query: url.searchParams, hash: url.hash, path: url.pathname, from: history.state?.from || null };
+  const ctx = { params, query: url.searchParams, hash: url.hash, path: strip(url.pathname), from: history.state?.from ? strip(history.state.from) : null };
 
   hooks.before.forEach((fn) => fn(ctx));
   const slow = setTimeout(() => progress(true), 120);

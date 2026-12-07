@@ -1,9 +1,11 @@
+import { restoreDeepLink } from './lib/base.js';
 import { defineRoutes, startRouter, onAfterNavigate, onBeforeNavigate } from './lib/router.js';
 import { initMotion, resetScrollEffects } from './lib/motion.js';
 import { settleImages } from './lib/image.js';
 import { initSmoothScroll } from './lib/smooth-scroll.js';
 import { renderHeader, renderFooter, mountOverlays, markActiveNav, playIntro } from './components/chrome.js';
 
+restoreDeepLink();
 document.documentElement.classList.add('js');
 initSmoothScroll();
 
