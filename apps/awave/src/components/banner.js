@@ -1,4 +1,4 @@
-import { html, $, $$, prefersReducedMotion, announce } from '../lib/dom.js';
+import { html, $, $$, prefersReducedMotion, lite, announce } from '../lib/dom.js';
 import { CHANNELS, featuredEpisode } from '../data/awave.js';
 import { photo } from '../lib/format.js';
 import { playBtn } from './ui.js';
@@ -103,6 +103,7 @@ export const mountBanner = (root) => {
   const hero = $('.bn', root);
   if (!hero) return () => {};
   const reduced = prefersReducedMotion();
+  const light = lite();
   const mobile = window.matchMedia('(max-width: 860px)');
   const ld = $('.bn-ld', hero);
   const sel = $('.bn-sel', hero);
@@ -134,7 +135,8 @@ export const mountBanner = (root) => {
   let W = 0;
   let WH = 0;
   const fit = () => {
-    const r = window.devicePixelRatio || 1;
+    // A hairline doesn't need more than 2x; 3x phones would triple the fill.
+    const r = Math.min(window.devicePixelRatio || 1, light ? 2 : 3);
     W = cv.clientWidth;
     WH = cv.clientHeight;
     cv.width = W * r;
@@ -217,6 +219,17 @@ export const mountBanner = (root) => {
     g.addColorStop(0.5, 'rgba(255,66,66,1)');
     g.addColorStop(1, 'rgba(237,28,36,0)');
     ctx.strokeStyle = g;
+    if (light) {
+      // A canvas shadow is blurred on the CPU every frame; on phones the glow
+      // is a wider, faint stroke under the line instead.
+      ctx.globalAlpha = 0.3;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      return;
+    }
     ctx.lineWidth = 2;
     ctx.shadowColor = 'rgba(237,28,36,.85)';
     ctx.shadowBlur = 8 + fa * 6;
@@ -229,6 +242,7 @@ export const mountBanner = (root) => {
     const a = imgs[from];
     const b = imgs[to];
     if (reduced) { a.classList.remove('on'); b.classList.add('on'); return; }
+    if (light) { fadeImg(a, b, from); return; }
     a.style.zIndex = 1;
     b.style.zIndex = 2;
     b.style.opacity = 0;
@@ -253,6 +267,26 @@ export const mountBanner = (root) => {
       b.style.cssText = '';
       disp[to].setAttribute('scale', 0);
     }), 160);
+  };
+
+  // The light version: the old photo dims and drifts, the new one fades in
+  // and settles. Opacity and transform only, on their own layers.
+  const fadeImg = (a, b, from) => {
+    a.style.zIndex = 1;
+    a.style.willChange = 'opacity, transform';
+    b.style.cssText = 'z-index:2;opacity:0;will-change:opacity,transform';
+    b.classList.add('on');
+    tween(700, (p) => {
+      a.style.opacity = 1 - p * 0.55;
+      a.style.transform = `scale(${1.03 + p * 0.05})`;
+    }, (t) => t * t).then(() => {
+      if (ci !== from) a.classList.remove('on');
+      a.style.cssText = '';
+    });
+    later(() => tween(1100, (p) => {
+      b.style.opacity = Math.min(1, p * 1.8);
+      b.style.transform = `scale(${1.1 - p * 0.07})`;
+    }, outCubic).then(() => { b.style.cssText = ''; }), 160);
   };
 
   const setText = (c) => {
@@ -297,7 +331,13 @@ export const mountBanner = (root) => {
   };
 
   // Entrance: the first photo ripples in while the signal line wakes up.
-  if (!reduced) {
+  if (!reduced && light) {
+    const im = imgs[0];
+    im.style.cssText = 'opacity:0;will-change:opacity,transform';
+    noiseAmp = 10;
+    tween(1300, (p) => { im.style.opacity = Math.min(1, p * 1.6); im.style.transform = `scale(${1.1 - p * 0.07})`; }, outCubic)
+      .then(() => { im.style.cssText = ''; });
+  } else if (!reduced) {
     const im = imgs[0];
     im.style.opacity = 0;
     im.style.filter = 'url(#bn-rp0)';
@@ -325,12 +365,15 @@ export const mountBanner = (root) => {
 
   const handOff = () => {
     if (!next) return;
+    // Every read first, then the writes, so a frame never forces a second layout.
     const h = hero.getBoundingClientRect();
     const n = next.getBoundingClientRect();
+    const stick = parseFloat(getComputedStyle(hero).top);
+    const chip = rulerIn && !reduced ? chips[ci].getBoundingClientRect() : null;
     if (!reduced && card) {
       // Measured from where the sheet starts, so the card keeps trailing
       // after the banner is released.
-      const travel = (h.height + parseFloat(getComputedStyle(hero).top) - n.top) / h.height;
+      const travel = (h.height + stick - n.top) / h.height;
       // Starts once the sheet is a third of the way up and lands exactly
       // when the sheet has covered the banner and the heading sits on top.
       const c = Math.max(0, Math.min(1, (travel - 0.35) / 0.65));
@@ -347,11 +390,12 @@ export const mountBanner = (root) => {
     if (rulerIn) {
       // The scale slides under a needle parked above the channel's chip and
       // comes to rest on that channel's frequency.
-      const r = chips[ci].getBoundingClientRect();
-      const nx = r.left + r.width / 2;
+      const nx = chip.left + chip.width / 2;
       rulerNeedle.style.left = `${nx}px`;
       rulerIn.style.transform = `translateX(${(nx - (CHANNELS[ci].freq - RULER_LO) * RULER_PX + (1 - o) * 520).toFixed(1)}px)`;
     }
+    // The full-screen ripple is desktop only; on phones the dimming carries it.
+    if (light) return;
     bg.style.filter = o > 0.01 ? 'url(#bn-exit)' : '';
     exitDisp.setAttribute('scale', (o * 140).toFixed(1));
   };
@@ -361,8 +405,8 @@ export const mountBanner = (root) => {
   const loop = (now) => {
     const dt = Math.min(64, now - last);
     last = now;
-    tasks.forEach((t) => t.fn(now));
     handOff();
+    tasks.forEach((t) => t.fn(now));
     if (visible && out < 1) {
       if (auto && !hold && out <= 0) {
         const p = (now - t0) / DUR;
@@ -375,11 +419,19 @@ export const mountBanner = (root) => {
     } else if (auto) {
       t0 = now - (parseFloat(chips[ci].style.getPropertyValue('--p')) || 0) * DUR;
     }
-    raf = requestAnimationFrame(loop);
+    // Off screen with nothing in flight: rest until the banner is back.
+    raf = visible || tasks.size ? requestAnimationFrame(loop) : 0;
   };
   raf = requestAnimationFrame(loop);
 
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; });
+  const io = new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible && !raf) {
+      last = performance.now();
+      if (auto) t0 = last - (parseFloat(chips[ci].style.getPropertyValue('--p')) || 0) * DUR;
+      raf = requestAnimationFrame(loop);
+    }
+  });
   io.observe(hero);
 
   chips.forEach((s, k) => {

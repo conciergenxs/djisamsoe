@@ -1,4 +1,4 @@
-import { html, $, prefersReducedMotion, announce } from '../lib/dom.js';
+import { html, $, prefersReducedMotion, lite, announce } from '../lib/dom.js';
 import { subscribe, play, pause, toggle, seek, skip, getState } from '../lib/player.js';
 import { seekLine, mountSeekLine } from './seekline.js';
 import { photo, clock } from '../lib/format.js';
@@ -134,16 +134,19 @@ export const mountWatch = () => {
       sx = r.width / to.width;
       sy = r.height / to.height;
     }
-    frame.style.filter = 'url(#wt-lock)';
+    // The ripple over a playing video is desktop only; touch gets the fly-in alone.
+    const wave = !lite();
+    if (wave) frame.style.filter = 'url(#wt-lock)';
+    frame.style.willChange = 'transform';
     const t0 = performance.now();
     const step = (now) => {
       if (!el) return;
       const p = Math.min(1, (now - t0) / 900);
       const k = outCubic(p);
       frame.style.transform = `translate(${dx * (1 - k)}px, ${dy * (1 - k)}px) scale(${sx + (1 - sx) * k}, ${sy + (1 - sy) * k})`;
-      disp.setAttribute('scale', ((1 - k) * 120).toFixed(1));
+      if (wave) disp.setAttribute('scale', ((1 - k) * 120).toFixed(1));
       if (p < 1) requestAnimationFrame(step);
-      else { frame.style.transform = ''; frame.style.filter = ''; }
+      else { frame.style.transform = ''; frame.style.filter = ''; frame.style.willChange = ''; }
     };
     requestAnimationFrame(step);
   };

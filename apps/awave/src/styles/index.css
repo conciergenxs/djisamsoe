@@ -31,8 +31,12 @@
   --dial-h: 132px;
 }
 @media (max-width: 1023px) { :root { --hdr: 58px; --tabbar: 65px; --dial-h: 112px; } }
-.has-player { --player: 76px; }
-@media (max-width: 767px) { .has-player { --player: 64px; } }
+/* --player: the room the music bar takes at the bottom: its height, plus
+   on tab-bar layouts the gap it floats over so the bar's raised mic
+   (it rises 34px above the tab bar) passes under it. */
+.has-player { --pl-h: 76px; --pl-gap: 0px; --player: calc(var(--pl-h) + var(--pl-gap)); }
+@media (max-width: 1023px) { .has-player { --pl-gap: 42px; } }
+@media (max-width: 767px) { .has-player { --pl-h: 84px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hdr) + 72px); }

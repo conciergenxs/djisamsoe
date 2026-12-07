@@ -1,4 +1,4 @@
-import { html } from '../lib/dom.js';
+import { html, lite } from '../lib/dom.js';
 
 /*
  * The seek line, shared by the music bar and the video player: a plain bar
@@ -40,11 +40,18 @@ export const mountSeekLine = (wrap) => {
   const hold = f.querySelector('.sk-hold');
   const END = 13; // the wave is half-strength this far from each end
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Touch devices: the wave filter is redrawn on the CPU, so while it just
+  // plays the line is redrawn about 12 times a second, not every frame (the
+  // knob moves a pixel or two a second; dragging stays every frame).
+  const STEP = lite() ? 80 : 0;
+  let drawn = 0;
   let pos = 0; let len = 1; let on = false; let at = 0;
   let amp = 0; let raf = 0; let last = 0; let drag = false; let bent = false;
 
   const draw = (now) => {
     raf = 0;
+    if (STEP && !drag && on && now - drawn < STEP && Math.abs(amp - 1) < 0.01) { raf = requestAnimationFrame(draw); return; }
+    drawn = now;
     const dt = last ? Math.min(50, now - last) : 16;
     last = now;
     const t = now / 1000;

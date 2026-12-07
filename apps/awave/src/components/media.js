@@ -1,4 +1,4 @@
-import { html, $, $$ } from '../lib/dom.js';
+import { html, $, $$, lite } from '../lib/dom.js';
 import { CHANNELS, TOPICS, findItem } from '../data/awave.js';
 import { photo, day } from '../lib/format.js';
 import { playBtn } from './ui.js';
@@ -66,7 +66,7 @@ export const mountMediaCards = (root) => {
     const img = $('.nc-img', el);
     const disp = $('feDisplacementMap', el);
     const turb = $('feTurbulence', el);
-    if (!img || !disp || still()) return;
+    if (!img || !disp || still() || lite()) return;
     cancelAnimationFrame(el.rpRaf);
     img.style.filter = `url(#${disp.parentNode.id})`;
     el.classList.add('is-rippling');
@@ -124,7 +124,7 @@ const nlRow = (item, i, inChannel) => {
   <li class="nl-r" data-item="${item.id}" style="--i:${i}">
     <span class="nl-i"><span class="nl-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${playBtn(item)}</span>
     <img class="nl-th" src="${photo(item.photo, 160, 160)}" alt="" loading="lazy" />
-    <h3 class="nl-t">${item.title}</h3>
+    <h3 class="nl-t" title="${item.title}">${item.title}</h3>
     ${nlFacts(item)}
     ${waveFilter(`nlt-${item.id}`, 'nc-fx', 1)}
   </li>`;
@@ -132,7 +132,7 @@ const nlRow = (item, i, inChannel) => {
   <li class="nl-r" data-item="${item.id}" style="--i:${i}">
     <span class="nl-i"><span class="nl-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${playBtn(item)}</span>
     <img class="nl-th" src="${photo(item.photo, 160, 160)}" alt="" loading="lazy" />
-    <h3 class="nl-t">${item.title}</h3>
+    <h3 class="nl-t" title="${item.title}">${item.title}</h3>
     <div class="nl-m">${kindTag(pod)}${stamp(item)}</div>
     <a class="nl-go" href="/${item.channelId}${pod ? '' : '?tab=playlists'}" aria-label="Buka ${item.title} di channel A Wave ${channel(item.channelId)?.short || ''}"><svg viewBox="0 0 18 14" aria-hidden="true" focusable="false"><path d="M0 7H16M10.5 1.5L16 7L10.5 12.5"/></svg></a>
     ${waveFilter(`nlt-${item.id}`, 'nc-fx', 1)}
@@ -220,7 +220,7 @@ export const mountNewList = (root) => {
     rows.forEach((r, i) => {
       // Strength: the pointer's speed on the hot row, a steady signal on the
       // row that plays, nothing elsewhere.
-      const want = r === hot ? 11 + Math.min(60, speed) * 0.2 : r === playing ? 10 : 0;
+      const want = r === hot ? 11 + Math.min(60, speed) * 0.2 : r === playing && fine ? 10 : 0;
       r.amp += (want - r.amp) * (want > r.amp ? 0.22 : 0.07);
       if (r.amp < 0.15 && want === 0) {
         if (r.on) { r.t.style.filter = ''; r.disp.setAttribute('scale', '0'); r.on = false; }

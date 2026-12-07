@@ -1,4 +1,4 @@
-import { html, $, $$, announce } from '../lib/dom.js';
+import { html, $, $$, lite, announce } from '../lib/dom.js';
 import { subscribe, toggle, play, pause, seek, skip, getState } from '../lib/player.js';
 import { photo, clock, channelName } from '../lib/format.js';
 import { ICON } from './ui.js';
@@ -17,7 +17,7 @@ import { seekLine, mountSeekLine } from './seekline.js';
 /* A title tunes in: a wave of noise runs through it and settles. */
 const tuneIn = (el) => {
   const f = document.getElementById('pl-tune');
-  if (!el || !f || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!el || !f || lite() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const disp = f.querySelector('feDisplacementMap');
   const turb = f.querySelector('feTurbulence');
   cancelAnimationFrame(el.tuneRaf);
@@ -69,6 +69,9 @@ export const mountPlayer = () => {
   document.addEventListener('awave:sync', () => sync(getState()));
 
   let wave = null;
+  // Closed by the visitor: stays closed until something plays again (the
+  // audio's own pause event arrives after the close and must not rebuild it).
+  let closed = false;
   const hide = () => {
     wave?.stop();
     wave = null;
@@ -80,6 +83,7 @@ export const mountPlayer = () => {
   subscribe((s) => {
     sync(s);
     if (!s.item) return;
+    if (closed) { if (!s.playing) return; closed = false; }
     if (s.item.kind === 'episode') { if (shownId) hide(); return; }
     if (shownId !== s.item.id) { shownId = s.item.id; build(s); }
     // The song on: its title big (linking to the full song), its artist and cover.
@@ -141,6 +145,6 @@ export const mountPlayer = () => {
     $('.pl-toggle', root).addEventListener('click', () => toggle(getState().item.id));
     $$('.pl-skip', root).forEach((b) => b.addEventListener('click', () => skip(Number(b.dataset.dir))));
     $('.pl-range', root).addEventListener('input', (e) => seek(Number(e.target.value)));
-    $('.pl-close', root).addEventListener('click', () => { pause(); hide(); });
+    $('.pl-close', root).addEventListener('click', () => { closed = true; hide(); pause(); });
   }
 };

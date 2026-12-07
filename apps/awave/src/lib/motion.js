@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from './dom.js';
+import { prefersReducedMotion, lite } from './dom.js';
 
 /** Reveal [data-reveal] elements as they scroll into view. */
 export const initReveal = (root) => {
@@ -22,7 +22,9 @@ const NS = 'http://www.w3.org/2000/svg';
 let uid = 0;
 
 export const waveIn = (root) => {
-  if (prefersReducedMotion() || !('IntersectionObserver' in window)) return () => {};
+  // Touch devices: the headlines come in while the page scrolls, where a
+  // filter per headline costs frames; their words still rise in.
+  if (prefersReducedMotion() || lite() || !('IntersectionObserver' in window)) return () => {};
   const els = [...root.querySelectorAll(HEADLINES)].filter((e) => !e.closest('.visually-hidden'));
   if (!els.length) return () => {};
   const svg = document.createElementNS(NS, 'svg');

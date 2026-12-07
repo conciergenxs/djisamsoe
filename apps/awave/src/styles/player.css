@@ -1,6 +1,6 @@
 /* Player bar, fixed above the tab bar and the health warning. */
 .pl {
-  position: fixed; z-index: 42; left: 0; right: 0; bottom: calc(var(--phw) + var(--tabbar)); height: var(--player);
+  position: fixed; z-index: 42; left: 0; right: 0; bottom: calc(var(--phw) + var(--tabbar) + var(--pl-gap, 0px)); height: var(--pl-h, 76px);
   display: grid; grid-template-columns: 56px minmax(0, 300px) auto minmax(0, 1fr) auto; align-items: center; gap: 20px;
   padding: 0 var(--gut); background: var(--ink-2); color: #fff; border-top: 2px solid var(--red);
   animation: pl-in .35s cubic-bezier(.2, .7, .2, 1);
@@ -53,16 +53,21 @@
 .pl-close { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; opacity: .7; }
 .pl-close:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 
+/* Tab-bar layouts: a card floating just above the tab bar, clear of its
+   raised mic, inset from the edges. */
+@media (max-width: 1023px) {
+  .pl { left: 8px; right: 8px; border-top: 0; border-radius: 14px; overflow: clip; box-shadow: 0 12px 32px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
+}
 @media (max-width: 767px) {
-  .pl { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; padding: 0 12px; }
+  /* The seek line runs along the card's foot, inset from its rounded
+     edges, with the times either side; the song and buttons sit above it. */
+  .pl { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; padding: 0 8px 22px 12px; }
   .pl-th { width: 44px; height: 44px; }
   .pl-title { font-size: 16px; }
   .pl-skip { display: none; }
   .pl-title { font-size: 17px; }
   .pl-toggle { width: 44px; height: 44px; }
-  .pl { border-top: 0; }
-  .pl-seek { position: absolute; left: 0; right: 0; top: 0; gap: 0; }
-  .pl-now, .pl-dur { display: none; }
+  .pl-seek { position: absolute; left: 12px; right: 12px; bottom: 4px; gap: 8px; font-size: 10px; }
   .pl .sk { height: 14px; --lh: 3px; }
   .pl .sk-knob { width: 10px; height: 10px; margin-top: -5px; border-width: 1.5px; }
 }

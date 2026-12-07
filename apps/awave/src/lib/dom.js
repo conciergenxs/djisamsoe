@@ -30,6 +30,14 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * Phones, tablets and touch screens get the light version of the motion:
+ * there an SVG wave filter (and a wide blur) is redrawn on the CPU every
+ * frame, which drops frames when it covers the screen or runs while the page
+ * scrolls. The light version moves by opacity and transform only.
+ */
+export const lite = () => window.matchMedia('(max-width: 860px), (pointer: coarse)').matches;
+
 /** Announce a short message to screen readers via the global live region. */
 export const announce = (msg) => {
   const el = document.getElementById('announcer');

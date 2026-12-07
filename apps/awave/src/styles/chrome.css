@@ -83,6 +83,9 @@
   .am-tab-gam { position: relative; height: 48px; }
   .am-tab-gam img { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 62px; height: 91px; }
   .am-install { bottom: calc(var(--phw) + var(--tabbar) + var(--player) + 72px); transform: translateX(calc(100% - 78px)); }
+  /* Its height: its copy wraps to more lines on narrow phones. Pages use it
+     to keep their own content clear of it. */
+  :root { --inst-h: 74px; }
   .am-install-panel { padding: 10px 14px 10px 22px; border-radius: 32px 0 0 32px; }
   .am-install-panel img { width: 50px; height: 45px; }
   .am-install-panel p { font-size: 12px; line-height: 18px; }
@@ -90,3 +93,6 @@
   .am-foot-links { flex-direction: column; align-items: flex-start; padding: 24px 32px; gap: 4px; }
   .am-foot-links a { display: block; padding: 10px 0; font-size: 16px; }
 }
+@media (max-width: 374px) { :root { --inst-h: 92px; } }
+@media (max-width: 359px) { :root { --inst-h: 110px; } }
+@media (max-width: 343px) { :root { --inst-h: 128px; } }
