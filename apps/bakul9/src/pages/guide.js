@@ -68,10 +68,12 @@ export async function render(ctx) {
                 ${SORTS.map((o) => html`<label class="gd-opt"><input type="radio" name="urut" value="${o.id}" ${o.id === state.urut ? 'checked' : ''} /><span>${o.label}</span></label>`)}
               </fieldset>
             </div>
-            <fieldset class="gd-pills">
-              <legend class="visually-hidden">Pilar</legend>
-              ${PILLAR_BADGES.map((o) => html`<label class="gd-pill"><input type="radio" name="momen" value="${o.id}" ${o.id === state.momen ? 'checked' : ''} /><span class="gd-chip">${o.label}</span></label>`)}
-            </fieldset>
+            <div class="gd-pills-scroll">
+              <fieldset class="gd-pills">
+                <legend class="visually-hidden">Pilar</legend>
+                ${PILLAR_BADGES.map((o) => html`<label class="gd-pill"><input type="radio" name="momen" value="${o.id}" ${o.id === state.momen ? 'checked' : ''} /><span class="gd-chip">${o.label}</span></label>`)}
+              </fieldset>
+            </div>
           </div>
         </div>
         <div data-results>${resultsMarkup(initial, state)}</div>

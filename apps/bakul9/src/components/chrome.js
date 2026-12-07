@@ -1,11 +1,9 @@
 import { html, raw, $, $$, announce, prefersReducedMotion } from '../lib/dom.js';
-import { img } from '../lib/image.js';
-import { emblem, icon, ubin, logoMark, dssLogo } from './graphics.js';
+import { emblem, icon, dssLogo } from './graphics.js';
 import { STAR, AWARD, INFO } from './dss-icons.js';
 import { levelMark } from './ui.js';
 import { saved } from '../store/saved.js';
 import { getRestaurantsBySlugs } from '../services/api.js';
-import { COLLECTIONS } from '../data/standards.js';
 import { navigate } from '../lib/router.js';
 
 /* Parent-site chrome. Bakul 9 is a section inside djisamsoe.id, so the header
@@ -28,26 +26,42 @@ const DSS_MENU = [
   { title: 'Trending Content', desc: 'Lihat konten inspiratif yang sedang naik daun di sini!', href: `${DSS}/br/popular-konten`, img: 'menu-2.jpg' },
   { title: 'Engagement', desc: 'Ikuti semua tantangan DjiSamSoe.id di sini!', href: `${DSS}/br/games`, img: 'menu-3.jpg' },
 ];
-const ACCOUNT = { name: 'Andi', points: '1.250', tier: 'Bronze', today: '50', friends: '+0' };
-/* Bakul 9's own pages (full-screen menu on phones) */
-const NAV = [
-  { href: '/', label: 'Bakul 9' },
-  { href: '/panduan', label: 'Panduan' },
-  { href: '/cerita', label: 'Cerita dari Dapur' },
-  { href: '/tentang', label: 'Tentang Bakul 9' },
+/* Phone tab bar (parent site): Bakul 9 takes Ajak Teman's place, as in the
+   desktop nav, and Ajak Teman sits in the Menu. */
+const DSS_TABS = [
+  { label: 'Home', icon: 'nav-home-off.svg', href: `${DSS}/br` },
+  { label: 'Ruang Jeda', icon: 'nav-ruang.png', href: `${DSS}/ruang-jeda/br` },
+  { label: 'Waktu Bagian Jeda', icon: 'tab-waktu.png', href: `${DSS}/waktu-bagian-jeda/br`, centre: true },
+  { label: 'Bakul 9', icon: null, href: '/', active: true },
+  { label: 'Profile', icon: 'tab-profile.png', href: `${DSS}/profil/br` },
 ];
+/* Links at the foot of the phone Menu (parent site) */
+const DSS_LINKS = [
+  { label: 'Syarat & Ketentuan', icon: 'link-syarat.png', href: `${DSS}/syarat-ketentuan/br` },
+  { label: 'Kebijakan Privasi', icon: 'link-privasi.png', href: 'https://www.pmiprivacy.com/indonesia/id/consumer/' },
+  { label: 'Perihal Merokok', icon: 'link-merokok.png', href: 'https://www.sampoerna.com/resources/docs/default-source/market_pages_smoke_and_health/health-effects-of-smoking-id.pdf?sfvrsn=d07f50b4_2' },
+  { label: 'Pengaturan Akun', icon: 'link-akun.png', href: `${DSS}/profil/pengaturan-akun/br` },
+  { label: 'Bantuan', icon: 'link-bantuan.png', href: `${DSS}/help/br` },
+  { label: 'Hubungi Kami', icon: 'link-hubungi.png', href: `${DSS}/hubungi-kami/br` },
+  { label: 'Sitemap', icon: 'link-sitemap.png', href: `${DSS}/sitemap/br` },
+];
+const ACCOUNT = { name: 'Andi', points: '1.250', tier: 'Bronze', today: '50', friends: '+0' };
 const chevron = (cls = 'dss-chevron') => raw(`<svg class="${cls}" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><path d="M15.8346 8L10.0013 13.8333L4.16797 8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>`);
 /* Bakul 9's nav icon: the rating star in the parent site's active gold */
 const bakulIcon = raw('<svg class="dss-nav-svg" viewBox="0 0 39 38" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.2935 0L23.7627 7.31176L31.8862 4.58337L30.6099 13.0572L38.5866 16.1889L32.162 21.8598L36.2596 29.3861L27.6928 29.6007L25.9939 38L19.2935 32.6578L12.593 38L10.8941 29.6007L2.32739 29.3861L6.42496 21.8598L0.000352585 16.1889L7.97709 13.0572L6.70078 4.58337L14.8243 7.31176L19.2935 0Z"/></svg>');
 const arrowRight = raw('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.66667 11.3333L10 8L6.66667 4.66667" stroke="#15130c" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
-export const wordmark = () => html`<span class="wordmark">Bakul 9</span>`;
+const menuCard = (m) => html`<li><a href="${m.href}" class="dss-menu-item">
+  <span class="dss-menu-thumb">${m.img ? html`<img src="${IMG}/${m.img}" alt="" width="46" height="46" />` : html`<span class="dss-menu-icon"><img src="${IMG}/${m.icon}" alt="" width="28" height="28" /></span>`}</span>
+  <span class="dss-menu-text"><span class="dss-menu-title">${m.title}</span><span class="dss-menu-desc">${m.desc}</span></span>
+  <span class="dss-menu-go">${arrowRight}</span>
+</a></li>`;
 
 /* Pitch build: links in the parent-site chrome (header, Menu dropdown, account
    panel, floating shortcut, footer) that lead off Bakul 9 stay live, with hover
    and focus, but a click keeps the visitor here. Internal Bakul 9 routes still
    navigate. Remove this before launch so the parent links work. */
-const PARENT_CHROME = '#site-header, .dss-float, #site-footer';
+const PARENT_CHROME = '#site-header, .dss-float, .dss-tabbar, #menu, #site-footer';
 const holdParentLinks = () => {
   const hold = (e) => {
     const a = e.target.closest('a[href]');
@@ -70,13 +84,7 @@ export const renderHeader = () => {
         <div class="dss-pop">
           <button type="button" class="dss-nav-item" data-dss-toggle="menu" aria-haspopup="true" aria-expanded="false" aria-controls="dss-menu-panel"><img src="${IMG}/nav-menu.png" alt="" width="24" height="24" /><span>Menu</span>${chevron()}</button>
           <div class="dss-menu-panel" id="dss-menu-panel" data-dss-panel="menu" hidden>
-            <ul role="list">
-              ${DSS_MENU.map((m) => html`<li><a href="${m.href}" class="dss-menu-item">
-                <span class="dss-menu-thumb">${m.img ? html`<img src="${IMG}/${m.img}" alt="" width="46" height="46" />` : html`<span class="dss-menu-icon"><img src="${IMG}/${m.icon}" alt="" width="28" height="28" /></span>`}</span>
-                <span class="dss-menu-text"><span class="dss-menu-title">${m.title}</span><span class="dss-menu-desc">${m.desc}</span></span>
-                <span class="dss-menu-go">${arrowRight}</span>
-              </a></li>`)}
-            </ul>
+            <ul role="list">${DSS_MENU.map(menuCard)}</ul>
           </div>
         </div>
       </nav>
@@ -118,6 +126,13 @@ export const renderHeader = () => {
       <a class="dss-float-cta" href="${DSS}/br"><span>Add to desktop</span></a>
     </div>`.toString();
   document.body.append(fl);
+
+  // Phone tab bar (parent site), above the health warning.
+  const tabs = document.createElement('nav');
+  tabs.className = 'dss-tabbar';
+  tabs.setAttribute('aria-label', 'Djisamsoe.id');
+  tabs.innerHTML = html`<ul role="list">${DSS_TABS.map((t) => html`<li><a class="dss-tab ${t.centre ? 'dss-tab--waktu' : ''} ${t.active ? 'is-active' : ''}" href="${t.href}" ${t.active ? html`aria-current="page"` : ''} ${t.centre ? html`aria-label="${t.label}"` : ''}>${t.icon ? html`<img src="${IMG}/${t.icon}" alt="" width="${t.centre ? 65 : 24}" height="${t.centre ? 80 : 24}" />` : bakulIcon}${t.centre ? '' : html`<span>${t.label}</span>`}</a></li>`)}</ul>`.toString();
+  document.body.append(tabs);
   const flBtn = fl.querySelector('.dss-float-toggle');
   const setFloat = (open) => { fl.classList.toggle('is-open', open); flBtn.setAttribute('aria-expanded', String(open)); flBtn.setAttribute('aria-label', open ? 'Tutup pintasan' : 'Buka pintasan Add to desktop'); };
   flBtn.addEventListener('click', (e) => { e.stopPropagation(); setFloat(!fl.classList.contains('is-open')); });
@@ -148,33 +163,20 @@ export const markActiveNav = (path) => {
   });
 };
 
-/* ---- Full-screen menu (Saisei's numbered index, rebuilt) --------------- */
+/* ---- Phone Menu (parent site): opened by the header's burger ---------- */
+const closeX = raw('<svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true"><path d="M1 1L11 11M1 11L11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 const menuDialog = () => html`
-  <dialog data-lenis-prevent class="menu" id="menu" aria-label="Menu">
-    <div class="menu-inner">
-      <div class="menu-top">
-        <a href="/" class="brand" data-close>${dssLogo('brand-emblem')}${wordmark()}</a>
-        <button type="button" class="tool" data-close aria-label="Tutup menu">${icon('close')}</button>
+  <dialog data-lenis-prevent class="dss-mmenu" id="menu" aria-labelledby="dss-mmenu-title">
+    <div class="dss-mmenu-in">
+      <div class="dss-mmenu-top">
+        <h2 id="dss-mmenu-title" class="dss-mmenu-title">Menu</h2>
+        <button type="button" class="dss-mmenu-x" data-close aria-label="Tutup menu">${closeX}</button>
       </div>
-      <nav class="menu-nav" aria-label="Menu utama">
-        <ol role="list">
-          <li><a href="/" data-close><span class="menu-n">1</span>Beranda</a></li>
-          <li><a href="/panduan" data-close><span class="menu-n">2</span>Panduan</a></li>
-          <li class="menu-sub">
-            <span class="menu-sub-label t-meta">Mau makan sama siapa?</span>
-            <ul role="list">${COLLECTIONS.map((c) => html`<li><a href="/panduan?momen=${c.id}" data-close>${c.short}</a></li>`)}</ul>
-          </li>
-          <li><a href="/cerita" data-close><span class="menu-n">3</span>Cerita dari Dapur</a></li>
-          <li><a href="/tentang" data-close><span class="menu-n">4</span>Tentang</a></li>
-        </ol>
-      </nav>
-      <div class="menu-foot">
-        <button type="button" class="link" data-open-saved>Tersimpan <span class="saved-count" data-saved-count>${saved.count() || ''}</span></button>
-        <a href="/panduan?fokus=cari" class="link" data-close>Cari tempat atau hidangan</a>
-        <a href="/bantuan" class="link" data-close>FAQ & Bantuan</a>
-        <a href="/ketentuan" class="link" data-close>Ketentuan & Privasi</a>
-      </div>
-      ${ubin({ cols: 10, rows: 2, seed: 23, className: 'menu-ubin' })}
+      <ul role="list" class="dss-mmenu-cards">${DSS_MENU.map(menuCard)}</ul>
+      <hr class="dss-mmenu-rule" />
+      <a href="${DSS}/br" class="dss-mmenu-out"><span>Keluar</span></a>
+      <hr class="dss-mmenu-rule" />
+      <ul role="list" class="dss-mmenu-links">${DSS_LINKS.map((l) => html`<li><a href="${l.href}"><img src="${IMG}/${l.icon}" alt="" width="24" height="24" /><span>${l.label}</span></a></li>`)}</ul>
     </div>
   </dialog>`;
 
@@ -219,7 +221,7 @@ export const savedListMarkup = (list) => {
         <span class="saved-text">
           <span class="saved-name">${r.name}</span>
           <span class="t-meta">${r.area}, ${r.city}</span>
-          ${levelMark(r.level)}
+          ${levelMark(r)}
         </span>
       </a>
       <button type="button" class="saved-remove" data-unsave="${r.slug}" aria-label="Hapus ${r.name} dari Tersimpan">${icon('close')}</button>

@@ -25,10 +25,12 @@
 /* ---- Level mark -------------------------------------------------------- */
 .level { display: inline-flex; align-items: center; gap: 0.55em; color: var(--gold-2); white-space: nowrap; }
 .level-stars { display: inline-flex; gap: 0.18em; }
-.star { width: 0.9rem; height: 0.877rem; fill: url(#g-gold-text); } /* 39:38 shape from Figma; fill = the text gold */
-.level-name { font-size: var(--fs-meta); font-weight: 500; letter-spacing: 0.01em; }
+.star { width: 0.9rem; height: 0.877rem; fill: url(#g-gold-text); overflow: visible; } /* 39:38 shape from Figma; fill = the text gold */
 .level--lg .star { width: 1.2rem; height: 1.2rem; }
-.level--lg .level-name { font-size: var(--fs-small); }
+/* A star not earned (of the 9): the same shape as a thin gold outline, so a
+   7 reads as 7 of 9 without a label. */
+.star.is-off { fill: none; stroke: var(--gold-2); stroke-opacity: 0.55; stroke-width: 1.1px; stroke-linejoin: round; }
+.star.is-off path { vector-effect: non-scaling-stroke; }
 
 /* ---- Place card: photo card as on the home page, four to a row -------- */
 .pc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 0.6rem + 1vw, 1.5rem); }
@@ -51,8 +53,8 @@
 }
 .pc-link:hover::after, .pc-link:focus-visible::after { opacity: 1; }
 .pc-body { position: absolute; left: 1.1rem; right: 1.1rem; bottom: 1.1rem; display: grid; gap: 0.5rem; }
-.pc-stars { display: flex; gap: 0.3rem; }
-.pc-stars .star { width: 0.9rem; height: 0.877rem; }
+.pc-stars { display: flex; gap: 0.25rem; }
+.pc-stars .star { width: 0.85rem; height: 0.828rem; }
 .pc-name { font-family: var(--font-serif); font-size: clamp(1.05rem, 0.95rem + 0.3vw, 1.3rem); line-height: 1.08; letter-spacing: 0.01em; text-transform: uppercase; color: #fff; }
 .pc-meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.8125rem; color: rgba(255, 255, 255, 0.72); }
 .pc-place { display: flex; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -139,6 +141,7 @@
 .kartu-rows dd { margin: 0; font-size: var(--fs-small); line-height: 1.45; }
 .kartu .level { color: var(--gold-deep); }
 .kartu .star { fill: var(--gold-deep); }
+.kartu .star.is-off { fill: none; stroke: var(--gold-deep); }
 .kartu-verdict dd { font-family: var(--font-sans); font-style: italic; font-size: 1.3rem; line-height: 1.3; }
 .kartu-foot { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid rgba(23, 20, 15, 0.14); color: var(--on-paper-2); }
 
@@ -242,3 +245,9 @@
 /* Closing frame at the foot of the page: the same drawing turned upside
    down, so its corners sit in the bottom corners and its rules rise and fade. */
 .frame--foot { inset: auto clamp(0.75rem, 0.3rem + 1.4vw, 1.75rem) clamp(0.75rem, 0.3rem + 1.4vw, 1.75rem); height: clamp(14rem, 10rem + 10vw, 22rem); transform: scaleY(-1); }
+/* Phones: shorter corner rules and crest arms, so the three pieces stand
+   apart with a gap between them, as they do on desktop. */
+@media (max-width: 760px) {
+  .fr-corner { width: 5.5rem; }
+  .fr-crest .fr-arm { width: 1rem; }
+}

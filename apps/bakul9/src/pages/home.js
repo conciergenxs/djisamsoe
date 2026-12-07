@@ -1,12 +1,12 @@
 import { html, prefersReducedMotion } from '../lib/dom.js';
 import { img } from '../lib/image.js';
-import { emblem, icon, star } from '../components/graphics.js';
+import { emblem, icon, rating } from '../components/graphics.js';
 import { saveButton, gildTitle } from '../components/ui.js';
 import { frame } from '../components/frame.js';
 import { mountDeck } from '../components/deck.js';
 import { mountRise } from '../components/rise.js';
 import { longDate } from '../lib/format.js';
-import { COLLECTIONS, levelById } from '../data/standards.js';
+import { COLLECTIONS } from '../data/standards.js';
 import { getCoverSlides, getStories, getPillars, countByOccasion, searchRestaurants } from '../services/api.js';
 
 /* Pillars as campaign posters. Each one is composed differently on purpose
@@ -125,12 +125,9 @@ const cover = (slides) => html`
       </div>
       ${slides.map((s, i) => {
         const r = s.restaurant;
-        const level = levelById(r.level);
         return html`<div class="cover-set ${i === 0 ? 'is-active' : ''}" data-slide="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} dari ${slides.length}: ${r.name}" ${i ? html`aria-hidden="true" inert` : ''}>
           <div class="cover-mask"><h2 class="cover-name">${coverTitle(s.lines || [r.name])}</h2></div>
-          <p class="cover-rating">
-            <span class="cover-stars" aria-hidden="true">${Array.from({ length: level.stars }, () => star())}</span>${level.name}
-          </p>
+          <p class="cover-rating">${rating(r.stars, 'cover-stars')}</p>
         </div>`;
       })}
       <!-- Foot: pinned to the bottom so it never pushes the title off centre.
@@ -417,16 +414,14 @@ const mountBlades = (root) => {
    A few places as a horizontal carousel (the highest rated ones not already
    on the cover), ending in a "Lihat semua" card that opens Panduan. Each
    card keeps its own save button. */
-const LEVEL_RANK = { dikejar: 3, belok: 2, mampir: 1 };
 const EXPLORE_COUNT = 5;
 const tasteCard = (r) => {
-  const level = levelById(r.level);
   return html`<li class="taste">
     <a href="/tempat/${r.slug}" class="taste-link" data-vt-link="${r.slug}">
       <span class="taste-media media" data-vt="${r.slug}">${img(r.hero, { alt: '', sizes: '(min-width: 760px) 19rem, 68vw', ratio: 3 / 4, max: 1080 })}</span>
       <span class="taste-shade" aria-hidden="true"></span>
       <span class="taste-body">
-        <span class="taste-stars" role="img" aria-label="${level.name}">${Array.from({ length: level.stars }, () => star())}</span>
+        ${rating(r.stars, 'taste-stars')}
         <span class="taste-name">${r.name}</span>
         <span class="taste-place">${icon('pin')}${r.area}, ${r.city}</span>
       </span>
@@ -438,7 +433,7 @@ const tasteCard = (r) => {
 const explore = (all, coverSlugs) => {
   const picks = all
     .filter((r) => !coverSlugs.includes(r.slug))
-    .sort((a, b) => (LEVEL_RANK[b.level] || 0) - (LEVEL_RANK[a.level] || 0))
+    .sort((a, b) => b.stars - a.stars)
     .slice(0, EXPLORE_COUNT);
   // Three of the places not in the carousel, fanned on the last card.
   const more = all.filter((r) => !picks.includes(r)).slice(0, 3);

@@ -26,7 +26,11 @@ export const jumpTo = (y) => {
 /** Scroll to an element (in-page anchors). */
 export const scrollToEl = (el) => {
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: 0 });
-  else el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  // Measured from the page's real position (Lenis's own can lag after a
+  // native jump), less the fixed header (the root's scroll-padding-top).
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - pad);
+  if (lenis) lenis.scrollTo(y);
+  else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 };
 

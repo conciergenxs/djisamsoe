@@ -66,6 +66,12 @@ export const logoMark = (className = '') =>
 export const star = (className = '') =>
   html`<svg class="star ${className}" viewBox="0 0 39 38" aria-hidden="true" focusable="false"><path d="${RATING_STAR}" /></svg>`;
 
+/** A place's rating out of 9: the stars it earned in gold, the rest as gold
+    outlines, so the gap to 9 reads at a glance. Pass the wrapper's class. */
+export const MAX_STARS = 9;
+export const rating = (n, className = '') =>
+  html`<span class="${className} rate" role="img" aria-label="${n} dari ${MAX_STARS} bintang">${Array.from({ length: MAX_STARS }, (_, i) => star(i < n ? '' : 'is-off'))}</span>`;
+
 /* ---- Icons: 1.25px strokes on a 24 grid, drawn for this site ----------- */
 const ICONS = {
   search: '<circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.2 15.2 5.3 5.3"/>',

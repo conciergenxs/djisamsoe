@@ -19,7 +19,7 @@
   top: 0;
   z-index: 0;
   /* the screen minus the parent site's fixed warning bar (and tab bar on phones) */
-  height: max(calc(100svh - var(--warning-h)), 40rem);
+  height: max(calc(100svh - var(--foot-h)), 40rem);
   overflow: hidden;
   isolation: isolate;
 }
@@ -194,8 +194,15 @@
   transition: transform 1500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms var(--ease-out);
   transition-delay: 1000ms;
 }
-.cover-set.is-active .cover-rating .star:nth-child(2) { transition-delay: 1130ms; }
-.cover-set.is-active .cover-rating .star:nth-child(3) { transition-delay: 1260ms; }
+/* the 9 stars turn in one after another */
+.cover-set.is-active .cover-rating .star:nth-child(2) { transition-delay: 1090ms; }
+.cover-set.is-active .cover-rating .star:nth-child(3) { transition-delay: 1180ms; }
+.cover-set.is-active .cover-rating .star:nth-child(4) { transition-delay: 1270ms; }
+.cover-set.is-active .cover-rating .star:nth-child(5) { transition-delay: 1360ms; }
+.cover-set.is-active .cover-rating .star:nth-child(6) { transition-delay: 1450ms; }
+.cover-set.is-active .cover-rating .star:nth-child(7) { transition-delay: 1540ms; }
+.cover-set.is-active .cover-rating .star:nth-child(8) { transition-delay: 1630ms; }
+.cover-set.is-active .cover-rating .star:nth-child(9) { transition-delay: 1720ms; }
 
 .cover-place {
   grid-area: place;
@@ -273,35 +280,49 @@
 .cover-arrow svg { width: 1.35rem; height: 1.35rem; }
 
 @media (max-width: 760px) {
-  .cover { --cover-title: clamp(2.1rem, 1.6rem + 2.5vw, 2.6rem); }
+  .cover { --cover-title: clamp(2.1rem, 1.6rem + 2.5vw, 2.6rem); height: max(calc(100svh - var(--foot-h)), 32rem); }   /* short phones: the foot stays above the tab bar */
   .cover-slide img { object-position: var(--pos-m, var(--pos)); }
-  /* Phone: the title sits lower and spans the width, so the pools follow it. */
+  /* Phone: the text spans the width over the busiest part of the photo
+     (rice, soup), so the pools are wider and have a floor: a dark band
+     behind the rating and title (about 41-56% down), and a deeper fade
+     under the foot (location, copy, link). */
   .cover-slide::after {
+    --vm: max(var(--vig, 0.4), 0.6);
     background:
-      radial-gradient(95% 24% at 35% 60%, rgba(17, 12, 2, calc(var(--vig, 0.4) * 0.78)) 0%, rgba(17, 12, 2, calc(var(--vig, 0.4) * 0.28)) 60%, rgba(17, 12, 2, 0) 100%),
-      linear-gradient(0deg, rgba(17, 12, 2, calc(var(--vig, 0.4) * 0.75)) 0%, rgba(17, 12, 2, calc(var(--vig, 0.4) * 0.35)) 22%, rgba(17, 12, 2, 0) 42%),
-      linear-gradient(180deg, rgba(17, 12, 2, calc(var(--vig, 0.4) * 0.45)) 0%, rgba(17, 12, 2, 0) 22%);
+      radial-gradient(125% 22% at 30% 49%, rgba(17, 12, 2, calc(var(--vm) * 0.8)) 0%, rgba(17, 12, 2, calc(var(--vm) * 0.5)) 50%, rgba(17, 12, 2, 0) 100%),
+      linear-gradient(0deg, rgba(17, 12, 2, calc(var(--vm) * 0.95)) 0%, rgba(17, 12, 2, calc(var(--vm) * 0.8)) 30%, rgba(17, 12, 2, calc(var(--vm) * 0.3)) 44%, rgba(17, 12, 2, 0) 56%),
+      linear-gradient(180deg, rgba(17, 12, 2, calc(var(--vm) * 0.45)) 0%, rgba(17, 12, 2, 0) 22%);
   }
   .cover-body {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    /* The 9 stars get the full width over the title; the pager drops to the
+       foot, on the location's line, with the text it pages through and in
+       thumb reach. The foot shares the body's rows (subgrid), so the pager
+       centres on that line. Rating, title and foot read as one block,
+       anchored to the bottom and lifted clear of the parent's install chip
+       (fixed 9px above the frame's bottom, 65px tall); the photo keeps the
+       space above. */
+    grid-template-rows: minmax(0, 1fr) auto auto 4rem auto auto;
     grid-template-areas:
       ".      .    "
-      "rating count"
+      "rating rating"
       "title  title"
+      ".      .    "
+      "foot   foot "
       "foot   foot ";
     row-gap: 0.75rem;
     padding-top: var(--header-h);
+    padding-bottom: calc(74px + 1.5rem);
   }
-  /* Phone foot: location and arrows on the top line, copy below */
-  .cover-foot { grid-template-areas: "place" "copy"; grid-template-columns: minmax(0, 1fr); align-items: center; row-gap: 0.75rem; padding-bottom: 1.25rem; }
+  .cover-foot { grid-template-rows: subgrid; grid-template-areas: "place" "copy"; grid-template-columns: minmax(0, 1fr); align-items: center; padding-bottom: 0; }
+  .cover-count { grid-area: 5 / 2; z-index: 1; translate: 0 var(--lift-foot, 0); justify-self: end; margin-right: -0.5rem; }   /* moves with the foot; arrow glyph edge on the gutter */
   .cover-count, .cover-rating { padding-top: 0; margin-bottom: 0; align-self: center; }
   .cover-rating { justify-self: start; gap: 0.65rem; margin-bottom: 0; }
   .cover-stars { gap: 0.4rem; }
   .cover-stars .star { width: 1rem; height: 0.974rem; }
   .cover-desc { font-size: 0.9375rem; }
   .cover-copy { flex-direction: column; gap: 0.75rem; }   /* phones: the link goes back under the copy */
-  .cover-place { font-size: 0.9375rem; }
+  .cover-place { font-size: 0.9375rem; padding-right: 9rem; }   /* wraps before the pager */
   .cover-arrow { width: 2rem; height: 2rem; }
 }
 
@@ -1074,7 +1095,21 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 @media (max-width: 960px) {
   .gd-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .gd-search { flex: none; width: 100%; }
-  .gd-pills { overflow-x: auto; scrollbar-width: none; }
+  /* The chips scroll sideways out to the screen's edge (not cut at the page
+     margin), fading there so the next one reads as "more this way". On the
+     left, past the row gap, a short fade, so chips scrolled by soften out
+     clear of the sort button. The scroller is a plain div: Chrome doesn't
+     clip a scrolling fieldset to its box. 4px above and below: room for
+     the focus ring. */
+  .gd-pills-scroll {
+    min-width: 0;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin: -4px calc(var(--margin) * -1) -4px 0; padding: 4px var(--margin) 4px 0.75rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - var(--margin) - 1.5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - var(--margin) - 1.5rem), transparent);
+  }
+  .gd-pills-scroll::-webkit-scrollbar { display: none; }
+  .gd-pills { width: max-content; }
   .gd-sort-menu { left: 0; right: auto; }
 }
 
@@ -1141,7 +1176,7 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
    screen above the warning bar and stays pinned while the review rises over
    it; its photo zooms and dims, its copy lifts line by line and fades. */
 .rp-stage { position: relative; }
-.rp-hero { position: sticky; top: 0; z-index: 0; height: max(calc(100svh - var(--warning-h)), 40rem); min-height: 0; }
+.rp-hero { position: sticky; top: 0; z-index: 0; height: max(calc(100svh - var(--foot-h)), 40rem); min-height: 0; }
 .rp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: #110c02; opacity: var(--cover-dim, 0); }
 .rp-hero .p-hero-media { scale: var(--cover-zoom, 1); will-change: scale; }
 .rp-top, .rp-hero-in { opacity: var(--cover-fade, 1); }
@@ -1170,6 +1205,7 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .rp-facts dt { font-size: var(--fs-meta); color: rgba(255, 255, 255, 0.55); }
 .rp-facts dd { margin: 0.3rem 0 0; font-size: var(--fs-small); color: var(--text); }
 .rp-facts .price-mark { margin-right: 0.4rem; }
+.rp-facts .nw { white-space: nowrap; }   /* "sampai Rp40.000" wraps as one */
 /* Editor's review: home frame on top, the level lit large, the three
    personal actions straight under the byline, then one headline and one
    paragraph. */
@@ -1191,9 +1227,8 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 /* Rhythm: rating and its actions form one group; a wide pause; then the
    review as a second group (label, quote, paragraph) on a shared measure. */
 .rp-ed-level { display: grid; justify-items: center; gap: var(--s-3); }
-.rp-ed-stars { display: inline-flex; gap: 0.6rem; filter: drop-shadow(0 0 12px rgba(223, 185, 94, 0.4)); }
-.rp-ed-stars .star { width: 2rem; height: 1.95rem; }
-.rp-ed-name { font-size: var(--fs-small); letter-spacing: 0.04em; color: var(--gold-2); }
+.rp-ed-stars { display: inline-flex; gap: clamp(0.35rem, 0.2rem + 0.5vw, 0.55rem); filter: drop-shadow(0 0 12px rgba(223, 185, 94, 0.4)); }
+.rp-ed-stars .star { width: clamp(1.35rem, 1rem + 1.4vw, 1.9rem); height: auto; aspect-ratio: 39 / 38; }
 .rp-ed-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-6); }
 .rp-ed-acts .save-btn, .rp-act { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; min-height: 0; padding: 0 1.15rem 0 0.95rem; border-radius: 999px; border: 1px solid rgba(223, 185, 94, 0.4); background: rgba(17, 12, 2, 0.4); color: var(--text); font: 500 var(--fs-small)/1 var(--font-sans); cursor: pointer; transition: border-color var(--t-fast), background var(--t-fast), color var(--t-fast); }
 .rp-ed-acts .save-btn:hover, .rp-act:hover { border-color: var(--gold-2); background: rgba(223, 185, 94, 0.08); }
@@ -1205,9 +1240,14 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .rp-ed-head .accent { font-style: normal; color: var(--gold-2); }
 .rp-ed-body { max-width: 52rem; margin-top: var(--s-6); text-align: left; font-size: var(--fs-body); line-height: 1.8; color: var(--text-2); text-wrap: pretty; }
 @media (max-width: 520px) {
-  /* Phone: save across the top, share and note side by side below */
-  .rp-ed-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); width: min(100%, 22rem); }
-  .rp-ed-acts .save-btn, .rp-act { justify-content: center; padding: 0 1rem; }
+  /* Phone: four round icon buttons in a row. The labels stay in the
+     markup for screen readers (and still change: Tersimpan, Catatan saya,
+     Tautan disalin); a turned-on action goes gold. */
+  .rp-ed-acts { display: flex; justify-content: center; gap: 1rem; width: auto; }
+  .rp-ed-acts .save-btn, .rp-ed-acts .rp-act { justify-content: center; position: relative; width: 3.25rem; height: 3.25rem; padding: 0; border-radius: 50%; gap: 0; }
+  .rp-ed-acts .save-btn > span, .rp-ed-acts .rp-act > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .rp-ed-acts .save-btn[aria-pressed="true"], .rp-ed-acts .rp-act.is-on { background: rgba(223, 185, 94, 0.1); }
+  .rp-ed-acts .icon { width: 1.25rem; height: 1.25rem; flex: none; }
 }
 
 /* Gallery after the review: one wide photo, the next waiting at the right
@@ -1247,6 +1287,9 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .note-in textarea:focus { outline: none; border-color: var(--gold-2); }
 .note-foot { display: flex; align-items: center; gap: var(--s-4); }
 .note-count { margin-right: auto; font-size: var(--fs-meta); color: var(--text-3); }
+.note-del { padding: 0.4rem 0.2rem; border: 0; background: none; color: var(--text-2); font: 500 var(--fs-small)/1 var(--font-sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.note-del:hover { color: var(--text); }
+.note-del:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 
 .rp-block { padding-block: 0 var(--section-tight); }
 .rp-h2 { font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: var(--fs-h2); line-height: 1.04; letter-spacing: 0.01em; }
@@ -1284,10 +1327,42 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 @media (max-width: 960px) {
 }
 @media (max-width: 760px) {
-  .rp-facts-row { flex-direction: column; align-items: flex-start; max-width: none; }
-  .rp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4) 0; width: 100%; }
-  .rp-facts > div:nth-child(odd) { padding-left: 0; }
-  .rp-facts > div:nth-child(odd)::before { display: none; }
+  /* Phone hero, set like the home cover: the screen above the tab bar
+     (shorter floor on small phones), the title at the cover's size, and the
+     rating, title and facts as one block lifted clear of the parent's
+     install chip (fixed 9px above the frame's bottom, 65px tall). */
+  .rp-hero.p-hero { height: max(calc(100svh - var(--foot-h)), 32rem); min-height: 0; }   /* doubled class: beats .p-hero's min-height further down */
+  .rp-hero-in { gap: 1rem; padding-bottom: calc(74px + 1.5rem); }
+  .rp-title { font-size: clamp(2.1rem, 1.6rem + 2.5vw, 2.6rem); max-width: none; }
+  /* Facts as a short spec sheet: label on the left, value on the right,
+     hairlines between, so they read as details under the name instead of
+     a second headline block. */
+  .rp-facts-row { flex-direction: column; align-items: stretch; max-width: none; margin-top: 1.5rem; }
+  .rp-facts { display: grid; width: 100%; }
+  .rp-facts > div, .rp-facts > div:first-child { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: baseline; column-gap: 1rem; padding: 0.95rem 0; }
+  .rp-facts > div:first-child { padding-top: 0; }
+  .rp-facts > div:last-child { padding-bottom: 0; }
+  .rp-facts > div + div { border-top: 1px solid rgba(223, 185, 94, 0.16); }   /* hairlines between rows only */
+  .rp-facts > div + div::before { display: none; }
+  .rp-facts dt { line-height: 1.5; }
+  .rp-facts dd { margin: 0; line-height: 1.5; }
+  /* Shade: the photo stays clear in the top half; the fade starts at the
+     rating and is deepest under the facts. */
+  .rp-shade {
+    background:
+      linear-gradient(to top, rgba(17, 12, 2, 0.96) 0%, rgba(17, 12, 2, 0.85) 30%, rgba(17, 12, 2, 0.58) 52%, rgba(17, 12, 2, 0.22) 68%, rgba(17, 12, 2, 0) 80%),
+      linear-gradient(to bottom, rgba(17, 12, 2, 0.5) 0%, rgba(17, 12, 2, 0) 22%);
+  }
+  .rp-title { text-shadow: 0 2px 24px rgba(17, 12, 2, 0.45); }
+}
+/* Short phones: the same block, packed a little closer so it clears the
+   back button above and the install chip below. */
+@media (max-width: 760px) and (max-height: 780px) {
+  .rp-hero-in { gap: 0.75rem; padding-bottom: calc(74px + 0.75rem); }
+  .rp-facts-row { margin-top: 1rem; }
+  .rp-facts > div, .rp-facts > div:first-child { padding: 0.6rem 0; }
+  .rp-facts > div:first-child { padding-top: 0; }
+  .rp-facts > div:last-child { padding-bottom: 0; }
 }
 
 .p-hero { min-height: max(86svh, 34rem); display: flex; align-items: flex-end; }
@@ -1425,6 +1500,10 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .st-prose { max-width: 42rem; margin-inline: auto; display: grid; gap: var(--s-5); }
 .st-prose > p { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.85; color: var(--text-2); text-wrap: pretty; }
 .st-prose > p:first-child { font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem); line-height: 1.6; color: var(--text); }
+/* Phones: the frame's side rules run close to the screen edge, beside the
+   text, so the text steps in from them (about 1rem clear of the rules)
+   instead of the frame moving above it. */
+@media (max-width: 760px) { .st-prose { padding-inline: 1rem; } }
 .st-quote { margin: var(--s-7) calc(-1 * clamp(0rem, -6rem + 12vw, 6rem)); display: grid; justify-items: center; gap: var(--s-4); text-align: center; }
 .st-quote p { max-width: 44rem; font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem); line-height: 1.12; letter-spacing: 0.01em; color: var(--text); text-wrap: balance; }
 .st-quote-mark { color: var(--gold-2); }
@@ -1471,7 +1550,8 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
   background: linear-gradient(180deg, rgba(17, 12, 2, 0.35), rgba(17, 12, 2, 0) 30%, rgba(17, 12, 2, 0) 70%, rgba(17, 12, 2, 0.45));
   box-shadow: inset 0 1px 0 rgba(223, 185, 94, 0.35), inset 0 -1px 0 rgba(223, 185, 94, 0.35); }
 @media (max-width: 760px) {
-  .ab-back { padding-right: 1rem; }
+  /* Back buttons on phones: more room inside, and off the header */
+  .ab-back { min-height: 3rem; gap: 0.625rem; padding: 0 1.375rem 0 1.125rem; margin-top: 0.75rem; }
   .ab-hero-copy { margin-top: 1.75rem; }
 }
 .draw path, .draw circle { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 2200ms 200ms var(--ease-in-out) forwards; }
@@ -1702,12 +1782,44 @@ html.js .sk:not(.is-in) .sk-leaf--2 { transform: rotateY(-80deg); }
 
 /* Last section: the frame opened over the review closes here, just above
    the footer, as on the homepage. */
+/* Location: the map in a frame like the "Cocok untuk" prints, toned to the
+   page (the embed is darkened and warmed), with the place and a route link
+   on a card over its corner. */
+.loc { position: relative; aspect-ratio: 21 / 9; margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem); overflow: hidden; isolation: isolate; border-radius: 3px; background: var(--ink-1); box-shadow: 0 2rem 3.5rem -1.5rem rgba(0, 0, 0, 0.75); }
+.loc::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(223, 185, 94, 0.25); pointer-events: none; }
+.loc-map { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: invert(0.9) hue-rotate(180deg) sepia(0.35) saturate(0.8) brightness(0.9) contrast(0.95); }
+.loc-card { position: absolute; z-index: 3; left: clamp(1rem, 0.6rem + 1.2vw, 2rem); bottom: clamp(1rem, 0.6rem + 1.2vw, 2rem); display: grid; justify-items: start; gap: var(--s-3); max-width: 22rem; padding: clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem); background: rgba(17, 12, 2, 0.88); border: 1px solid rgba(223, 185, 94, 0.4); border-radius: 6px; backdrop-filter: blur(6px); }
+.loc-name { font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem); line-height: 1.1; }
+.loc-place { display: flex; align-items: center; gap: 0.45rem; font-size: var(--fs-small); color: var(--text-2); }
+.loc-place .icon { width: 1rem; height: 1rem; color: var(--gold-2); flex: none; }
+.loc-go { margin-top: var(--s-2); }
+@media (max-width: 760px) {
+  .loc { aspect-ratio: auto; display: grid; overflow: visible; background: none; box-shadow: none; }
+  .loc::after { display: none; }
+  .loc-map { position: relative; aspect-ratio: 4 / 5; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(223, 185, 94, 0.25); }
+  .loc-card { position: relative; left: auto; bottom: auto; max-width: none; margin: -3.5rem var(--s-3) 0; }
+}
+
 .rp-more { position: relative; --frame-room: clamp(7rem, 5rem + 4vw, 9.5rem); padding-bottom: var(--frame-room); }
 .rp-more .frame--foot { height: calc(var(--frame-room) - 2.5rem); }
 .rp-more-head { display: grid; justify-items: center; text-align: center; margin-bottom: var(--s-6); }
 .rp-more-foot { display: flex; justify-content: center; margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem); }
 .rp-more-foot .btn-gold { gap: 0.5rem; }
 .rp-more-foot .btn-gold .icon { width: 1.1em; height: 1.1em; }
+/* Phones: the places run in one row that scrolls sideways, edge to edge,
+   each card snapping to the page margin and the next one peeking in. */
+@media (max-width: 760px) {
+  .pc-grid.pc-grid--rail {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%;
+    gap: 0.875rem;
+    margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin);
+    scrollbar-width: none;
+  }
+  .pc-grid--rail::-webkit-scrollbar { display: none; }
+  .pc-grid--rail > * { scroll-snap-align: start; }
+}
 
 /* Back link, the same on every page: top left, just under the header. */
 .page-head--back { padding-top: calc(var(--header-h) + clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem)); }

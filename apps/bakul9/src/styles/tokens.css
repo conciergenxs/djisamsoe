@@ -98,6 +98,8 @@
   --header-h: 72px;            /* parent-site header (djisamsoe.id) */
   --header-h-compact: 72px;
   --warning-h: 56px;           /* parent-site health-warning bar, fixed at the foot */
+  --tabbar-h: 0px;             /* parent-site phone tab bar, above the warning (phones) */
+  --foot-h: calc(var(--warning-h) + var(--tabbar-h));   /* everything fixed at the foot */
   /* Left rail: logo, slide counter and location sit here; nav, titles and
      descriptions start right after it, so they share one left edge. */
   --rail: clamp(8.5rem, 4rem + 9vw, 14rem);
@@ -115,6 +117,9 @@
   --z-intro: 100;
 }
 
+@media (max-width: 960px) {
+  :root { --tabbar-h: 65px; }
+}
 @media (max-width: 760px) {
   :root {
     --cols: 6;

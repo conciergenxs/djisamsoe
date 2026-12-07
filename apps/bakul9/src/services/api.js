@@ -43,7 +43,7 @@ export const searchRestaurants = async (q = {}) => {
     }
     return true;
   });
-  const stars = (r) => levelById(r.level)?.stars || 0;
+  const stars = (r) => r.stars || 0;
   const SORTS = {
     'harga-terendah': (a, b) => a.price[0] - b.price[0] || a.price[1] - b.price[1],
     'harga-tertinggi': (a, b) => b.price[1] - a.price[1] || b.price[0] - a.price[0],

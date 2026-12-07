@@ -1,19 +1,11 @@
 import { html } from '../lib/dom.js';
 import { img } from '../lib/image.js';
 import { priceRange, rupiah, longDate } from '../lib/format.js';
-import { levelById } from '../data/standards.js';
 import { saved } from '../store/saved.js';
-import { star, icon } from './graphics.js';
+import { rating, icon } from './graphics.js';
 
-/* ---- Recognition level ------------------------------------------------- */
-export const levelMark = (levelId, { size = 'sm', label = true } = {}) => {
-  const level = levelById(levelId);
-  if (!level) return '';
-  return html`<span class="level level--${size}" data-level="${level.id}">
-    <span class="level-stars" aria-hidden="true">${Array.from({ length: level.stars }, () => star())}</span>
-    ${label ? html`<span class="level-name">${level.name}</span>` : html`<span class="visually-hidden">${level.name}</span>`}
-  </span>`;
-};
+/* ---- Rating: the place's stars out of 9, nothing else ------------------ */
+export const levelMark = (r, { size = 'sm' } = {}) => html`<span class="level level--${size}">${rating(r.stars, 'level-stars')}</span>`;
 
 /* ---- Save toggle ------------------------------------------------------- */
 export const saveButton = (r, { variant = 'text' } = {}) => {
@@ -40,7 +32,7 @@ export const restaurantCard = (r, { sizes = '(min-width: 1100px) 30vw, (min-widt
     </div>
     <div class="r-card-body">
       <div class="r-card-top">
-        ${levelMark(r.level)}
+        ${levelMark(r)}
         <span class="t-meta">${r.area}, ${r.city}</span>
       </div>
       <h3 class="r-card-title t-h4"><a href="/tempat/${r.slug}" data-vt-link="${r.slug}">${r.name}</a></h3>
@@ -64,13 +56,12 @@ export const priceMark = (price) => {
 
 /* ---- Place card (the home page's photo card, with price) --------------- */
 export const placeCard = (r, { index = 0, sizes = '(min-width: 1100px) 23vw, (min-width: 700px) 46vw, 92vw' } = {}) => {
-  const level = levelById(r.level);
   return html`<article class="pc" data-reveal="rise" data-delay="${(index % 4) * 80}">
     <a href="/tempat/${r.slug}" class="pc-link" data-vt-link="${r.slug}">
       <span class="pc-media media" data-vt="${r.slug}">${img(r.hero, { alt: '', sizes, ratio: 3 / 4, max: 1080, position: r.heroPosition })}</span>
       <span class="pc-shade" aria-hidden="true"></span>
       <span class="pc-body">
-        <span class="pc-stars" role="img" aria-label="${level.name}">${Array.from({ length: level.stars }, () => star())}</span>
+        ${rating(r.stars, 'pc-stars')}
         <span class="pc-name">${r.name}</span>
         <span class="pc-meta">
           <span class="pc-place">${icon('pin')}${r.area}, ${r.city}</span>

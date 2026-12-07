@@ -1,25 +1,27 @@
+import { scrollToEl } from '../lib/smooth-scroll.js';
 import { html, announce } from '../lib/dom.js';
 import { backLink } from '../components/back.js';
 import { img } from '../lib/image.js';
 import { rupiah, longDate } from '../lib/format.js';
-import { icon, star } from '../components/graphics.js';
+import { icon, rating } from '../components/graphics.js';
 import { frame } from '../components/frame.js';
 import { mountDeck } from '../components/deck.js';
 import { mountRise } from '../components/rise.js';
 import { saveButton, placeCard, priceMark } from '../components/ui.js';
-import { COLLECTIONS, levelById } from '../data/standards.js';
+import { COLLECTIONS } from '../data/standards.js';
 import { getRestaurant, searchRestaurants } from '../services/api.js';
 import * as notFound from './not-found.js';
 
 /* Restaurant profile, in the home and Panduan style:
    hero (name, level, the facts that decide a visit)
    → editor's review (level, save / share / private note, one headline,
-   one paragraph) → gallery → menu → who it suits → more places.
+   one paragraph) → gallery → menu → who it suits → location (map) →
+   more places.
    Each fact appears once. */
 
-/* A note to the place: a compliment, a suggestion, something to fix. It is
-   passed on to the place's management and never shown in public. For the
-   pitch it is kept in this browser only (the last one sent per place). */
+/* A private note: the reader's own reminder about a place (what to order
+   next time, when to come, who to bring). Only they read it; it can be
+   changed or removed. Kept in this browser, one note per place. */
 // Menu prints borrow the homepage compositions: headline top-right, bottom-right, top-centre.
 const DISH_LAYOUT = ['tr', 'br', 'tc'];
 
@@ -43,7 +45,7 @@ const writeNote = (slug, text) => {
   if (text) all[slug] = { text, at: Date.now() }; else delete all[slug];
   try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch { /* storage full or blocked */ }
 };
-const noteLabel = (has) => (has ? 'Catatan terkirim' : 'Tulis catatan');
+const noteLabel = (has) => (has ? 'Catatan saya' : 'Tulis catatan');
 const sentOn = (at) => {
   const d = new Date(at);
   return longDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
@@ -59,7 +61,6 @@ export async function render(ctx) {
   const r = await getRestaurant(ctx.params.slug);
   if (!r) return notFound.render(ctx);
   const all = await searchRestaurants({});
-  const level = levelById(r.level);
   // Four more places, starting after this one so every profile shows a different set.
   const i = all.findIndex((x) => x.slug === r.slug);
   const more = [...all.slice(i + 1), ...all.slice(0, i)].slice(0, 4);
@@ -84,13 +85,13 @@ export async function render(ctx) {
             ${backLink(ctx, '/panduan')}
           </div>
           <div class="wrap rp-hero-in">
-            <p class="rp-level" data-reveal="fade"><span class="rp-stars" aria-hidden="true">${Array.from({ length: level.stars }, () => star())}</span>${level.name}</p>
+            <p class="rp-level" data-reveal="fade">${rating(r.stars, 'rp-stars')}</p>
             <h1 id="place-title" class="rp-title" data-reveal="lines" data-delay="80">${goldName(r.name)}</h1>
             <div class="rp-facts-row" data-reveal="rise" data-delay="160">
               <dl class="rp-facts">
                 <div><dt>Lokasi</dt><dd>${r.area}, ${r.city}</dd></div>
                 <div><dt>Masakan</dt><dd>${r.cuisine}</dd></div>
-                <div><dt>Harga per orang</dt><dd>${priceMark(r.price)} ${rupiah(r.price[0])} sampai ${rupiah(r.price[1])}</dd></div>
+                <div><dt>Harga per orang</dt><dd>${priceMark(r.price)} ${rupiah(r.price[0])} <span class="nw">sampai ${rupiah(r.price[1])}</span></dd></div>
                 <div><dt>Jam buka</dt><dd>${r.hours}</dd></div>
               </dl>
             </div>
@@ -101,10 +102,7 @@ export async function render(ctx) {
           <div class="rp-ed-stage">
           ${frame({ id: 'fr-rp' })}
           <div class="wrap rp-ed-in">
-            <p class="rp-ed-level" data-reveal="fade">
-              <span class="rp-ed-stars" aria-hidden="true">${Array.from({ length: level.stars }, () => star())}</span>
-              <span class="rp-ed-name">${level.name}</span>
-            </p>
+            <p class="rp-ed-level" data-reveal="fade">${rating(r.stars, 'rp-ed-stars')}</p>
             <div class="rp-ed-acts" data-reveal="rise">
               ${saveButton(r)}
               <button type="button" class="rp-act" data-map>${icon('pin')}<span>Lihat lokasi</span></button>
@@ -119,15 +117,16 @@ export async function render(ctx) {
           <dialog data-lenis-prevent class="note-dlg" aria-labelledby="note-title" data-note-dialog>
             <form method="dialog" class="note-in" data-note-form>
               <button type="button" class="tool note-close" data-note-close aria-label="Tutup">${icon('close')}</button>
-              <h2 id="note-title" class="note-title">Catatan untuk <em class="accent">pengelola</em></h2>
-              <p class="note-lead">Ada pujian, saran, atau hal yang perlu diperbaiki di ${r.name}? Tulis di sini, kami teruskan ke pengelolanya.</p>
-              <p class="note-private">${icon('lock')}Tidak tampil di publik. Hanya pengelola tempat dan tim Bakul 9 yang membaca.</p>
-              <label class="visually-hidden" for="note-text">Catatan untuk pengelola ${r.name}</label>
-              <textarea id="note-text" name="note" rows="5" maxlength="${NOTE_MAX}" required placeholder="Contoh: sambalnya pas, tapi antrean saat jam makan siang terlalu lama." data-note-text></textarea>
+              <h2 id="note-title" class="note-title">Catatan <em class="accent">pribadi</em></h2>
+              <p class="note-lead">Simpan hal yang ingin kamu ingat tentang ${r.name}: menu untuk kunjungan berikutnya, jam yang pas, atau dengan siapa datang.</p>
+              <p class="note-private">${icon('lock')}Hanya kamu yang bisa membaca catatan ini.</p>
+              <label class="visually-hidden" for="note-text">Catatan pribadi tentang ${r.name}</label>
+              <textarea id="note-text" name="note" rows="5" maxlength="${NOTE_MAX}" placeholder="Contoh: lain kali coba ${(r.menu[1] || r.menu[0]).name.toLowerCase()}." data-note-text></textarea>
               <p class="note-last" data-note-last hidden></p>
               <div class="note-foot">
                 <span class="note-count" data-note-count aria-live="polite">0 / ${NOTE_MAX}</span>
-                <button type="submit" class="btn btn-gold note-save">Kirim catatan</button>
+                <button type="button" class="note-del" data-note-del hidden>Hapus</button>
+                <button type="submit" class="btn btn-gold note-save">Simpan catatan</button>
               </div>
             </form>
           </dialog>
@@ -185,12 +184,28 @@ export async function render(ctx) {
           </ul>
         </section>` : ''}
 
+        <section class="rp-block rp-loc" id="lokasi" aria-labelledby="loc-title">
+          <div class="wrap rp-dish-head">
+            <h2 id="loc-title" class="rp-h2" data-reveal="lines">Lokasi <em class="accent">tempat</em></h2>
+          </div>
+          <div class="wrap">
+            <div class="loc" data-reveal="rise">
+              <iframe class="loc-map" src="https://www.google.com/maps?q=${encodeURIComponent(`${r.area}, ${r.city}`)}&z=14&output=embed" title="Peta ${r.area}, ${r.city}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <div class="loc-card">
+                <p class="loc-name">${r.name}</p>
+                <p class="loc-place">${icon('pin')}${r.area}, ${r.city}</p>
+                <a class="btn-gold loc-go" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.area}, ${r.city}`)}" target="_blank" rel="noopener" data-external>Petunjuk arah</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="rp-more" aria-labelledby="more-title">
           <div class="wrap">
             <div class="rp-more-head">
               <h2 id="more-title" class="rp-h2" data-reveal="lines">Tempat <em class="accent">lainnya</em></h2>
             </div>
-            <div class="pc-grid">${more.map((x, k) => placeCard(x, { index: k }))}</div>
+            <div class="pc-grid pc-grid--rail">${more.map((x, k) => placeCard(x, { index: k }))}</div>
             <div class="rp-more-foot" data-reveal="rise"><a href="/panduan" class="btn-gold">Lihat semua tempat ${icon('arrow')}</a></div>
           </div>
           ${frame({ id: 'fr-rp-close', className: 'frame--foot' })}
@@ -228,11 +243,13 @@ function mountActions(root, r) {
     openBtn.classList.toggle('is-on', has);
   };
   const counter = () => { count.textContent = `${text.value.length} / ${NOTE_MAX}`; };
+  const del = root.querySelector('[data-note-del]');
   const open = () => {
     const prev = readNotes()[r.slug];
-    text.value = '';
+    text.value = prev?.text || '';
     last.hidden = !prev;
-    if (prev) last.textContent = `Catatan terakhirmu terkirim ${sentOn(prev.at)}. Kamu bisa menulis catatan baru.`;
+    del.hidden = !prev;
+    if (prev) last.textContent = `Terakhir diubah ${sentOn(prev.at)}.`;
     counter(); sync();
     dlg.showModal();
     document.documentElement.classList.add('has-dialog');
@@ -255,14 +272,16 @@ function mountActions(root, r) {
     try {
       await navigator.clipboard.writeText(location.href);
       shareLabel.textContent = 'Tautan disalin';
+      shareLabel.parentElement.classList.add('is-on');   // the icon-only phone button shows it in gold
       announce('Tautan disalin');
-      setTimeout(() => { shareLabel.textContent = 'Bagikan'; }, 2200);
+      setTimeout(() => { shareLabel.textContent = 'Bagikan'; shareLabel.parentElement.classList.remove('is-on'); }, 2200);
     } catch { announce('Tautan tidak bisa disalin'); }
   };
 
   const onClick = (e) => {
     if (e.target.closest('[data-note-open]')) open();
     if (e.target.closest('[data-share]')) share();
+    if (e.target.closest('[data-map]')) scrollToEl(root.querySelector('#lokasi'));
   };
   root.addEventListener('click', onClick);
   text.addEventListener('input', counter);
@@ -272,11 +291,16 @@ function mountActions(root, r) {
   });
   root.querySelector('[data-note-form]').addEventListener('submit', (e) => {
     e.preventDefault();
+    // An emptied note is the same as removing it.
     const msg = text.value.trim();
-    if (!msg) { text.focus(); return; }
     writeNote(r.slug, msg);
     sync(); close();
-    announce('Catatan terkirim ke pengelola');
+    announce(msg ? 'Catatan disimpan' : 'Catatan dihapus');
+  });
+  del.addEventListener('click', () => {
+    writeNote(r.slug, '');
+    sync(); close();
+    announce('Catatan dihapus');
   });
   sync();
   return () => {
