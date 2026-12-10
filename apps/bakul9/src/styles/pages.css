@@ -1234,16 +1234,24 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .rp-ed-acts .save-btn:hover, .rp-act:hover { border-color: var(--gold-2); background: rgba(223, 185, 94, 0.08); }
 .rp-ed-acts .save-btn[aria-pressed="true"], .rp-act.is-on { color: var(--gold-2); border-color: var(--gold-2); }
 .rp-ed-acts .icon { width: 1rem; height: 1rem; color: var(--gold-2); }
+/* The visit date under the actions, once the place is marked visited. */
+.rp-visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.5rem; margin-top: var(--s-4); font-size: var(--fs-small); line-height: 1.5; color: var(--text-2); animation: fadeUp 400ms var(--ease-out); }
+.rp-visit[hidden] { display: none; }
+.rp-visit > .icon { width: 1rem; height: 1rem; flex: none; color: var(--gold-2); stroke-width: 1.75; }
+.rp-visit-acts { display: inline-flex; gap: 0.9rem; }
+.rp-visit-edit { padding: 0.3rem 0.1rem; border: 0; background: none; color: var(--gold-2); font: 500 var(--fs-small)/1 var(--font-sans); text-decoration: underline; text-decoration-color: rgba(223, 185, 94, 0.5); text-underline-offset: 0.25em; cursor: pointer; }
+.rp-visit-edit:hover { text-decoration-color: currentColor; }
+.rp-visit-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 .rp-ed-title { margin-top: clamp(2.5rem, 2rem + 1.5vw, 3.5rem); font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: var(--fs-small); line-height: 1; letter-spacing: 0.14em; color: var(--text-2); }
 .rp-ed-head { max-width: 42rem; margin-top: var(--s-5); font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.4rem, 1.05rem + 1vw, 2rem); line-height: 1.16; letter-spacing: 0.01em; color: var(--text); text-wrap: balance; }
 .rp-ed-head .rp-ed-q { color: var(--gold-2); }
 .rp-ed-head .accent { font-style: normal; color: var(--gold-2); }
 .rp-ed-body { max-width: 52rem; margin-top: var(--s-6); text-align: left; font-size: var(--fs-body); line-height: 1.8; color: var(--text-2); text-wrap: pretty; }
 @media (max-width: 520px) {
-  /* Phone: four round icon buttons in a row. The labels stay in the
-     markup for screen readers (and still change: Tersimpan, Catatan saya,
-     Tautan disalin); a turned-on action goes gold. */
-  .rp-ed-acts { display: flex; justify-content: center; gap: 1rem; width: auto; }
+  /* Phone: five round icon buttons in a row. The labels stay in the
+     markup for screen readers (and still change: Tersimpan, Dikunjungi,
+     Catatan saya, Tautan disalin); a turned-on action goes gold. */
+  .rp-ed-acts { display: flex; justify-content: center; gap: 0.75rem; width: auto; }
   .rp-ed-acts .save-btn, .rp-ed-acts .rp-act { justify-content: center; position: relative; width: 3.25rem; height: 3.25rem; padding: 0; border-radius: 50%; gap: 0; }
   .rp-ed-acts .save-btn > span, .rp-ed-acts .rp-act > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .rp-ed-acts .save-btn[aria-pressed="true"], .rp-ed-acts .rp-act.is-on { background: rgba(223, 185, 94, 0.1); }
@@ -1290,6 +1298,13 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .note-del { padding: 0.4rem 0.2rem; border: 0; background: none; color: var(--text-2); font: 500 var(--fs-small)/1 var(--font-sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .note-del:hover { color: var(--text); }
 .note-del:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+/* Visit date dialog: the note dialog's frame with one date field. */
+.visit-field { display: grid; gap: 0.5rem; }
+.visit-field-label { font-size: var(--fs-meta); color: var(--text-3); }
+.visit-field input { width: 100%; height: 3rem; padding: 0 1rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 6px; background: rgba(0, 0, 0, 0.3); color: var(--text); color-scheme: dark; font: 500 var(--fs-body)/1 var(--font-sans); }
+.visit-field input:focus { outline: none; border-color: var(--gold-2); }
+.visit-field input::-webkit-calendar-picker-indicator { cursor: pointer; filter: sepia(1) saturate(3) hue-rotate(5deg) brightness(0.95); }
+.visit-foot .note-del { margin-right: auto; }
 
 .rp-block { padding-block: 0 var(--section-tight); }
 .rp-h2 { font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: var(--fs-h2); line-height: 1.04; letter-spacing: 0.01em; }
@@ -1484,12 +1499,8 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .st-title { max-width: 20ch; font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(2.25rem, min(1.2rem + 3vw, 8svh), 4.25rem);   /* two lines on wide screens, smaller on short ones */ line-height: 1; letter-spacing: 0.01em; text-wrap: balance; translate: 0 var(--lift-title, 0); }
 .st-standfirst { max-width: 36rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.6; color: rgba(255, 255, 255, 0.86); text-wrap: balance; translate: 0 var(--lift-foot, 0); }
 .st-byline { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0; margin-top: var(--s-2); font-size: var(--fs-small); color: rgba(255, 255, 255, 0.6); translate: 0 var(--lift-foot, 0); }
-/* Name, then date and length; on phones the name takes its own line */
-.st-byline > span + span::before, .st-byline-meta > span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; margin: 0 0.85rem; border-radius: 50%; background: var(--gold-2); vertical-align: middle; }
-@media (max-width: 600px) {
-  .st-byline { flex-direction: column; align-items: center; }
-  .st-byline > span + span::before { display: none; }
-}
+/* Date, then reading length, split by a small gold dot */
+.st-byline > span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; margin: 0 0.85rem; border-radius: 50%; background: var(--gold-2); vertical-align: middle; }
 /* Video: one play button in the copy, after the standfirst (no player yet) */
 .st-play { display: inline-flex; align-items: center; gap: 0.85rem; margin-top: var(--s-2); padding: 0.4rem 1.4rem 0.4rem 0.4rem; border: 1px solid rgba(223, 185, 94, 0.55); border-radius: 999px; background: rgba(17, 12, 2, 0.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--text); font: 500 var(--fs-small)/1 var(--font-sans); cursor: pointer; translate: 0 var(--lift-foot, 0); transition: border-color var(--t-fast), background var(--t-fast); }
 .st-play-ring { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--gold-gradient-fill, var(--gold-2)); }
@@ -1497,7 +1508,7 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .st-play-time { color: var(--text-3); }
 .st-play:hover { border-color: var(--gold-2); background: rgba(223, 185, 94, 0.12); }
 /* The story: one reading measure; quotes and photos step out a little */
-.st-prose { max-width: 42rem; margin-inline: auto; display: grid; gap: var(--s-5); }
+.st-prose { max-width: 50rem; margin-inline: auto; display: grid; gap: var(--s-5); }
 .st-prose > p { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.85; color: var(--text-2); text-wrap: pretty; }
 .st-prose > p:first-child { font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem); line-height: 1.6; color: var(--text); }
 /* Phones: the frame's side rules run close to the screen edge, beside the
@@ -1513,9 +1524,106 @@ html.js .deck.is-in .poster { animation: deal 1500ms var(--ease-out) calc(150ms 
 .st-figure-media { border-radius: 4px; overflow: hidden; }
 .st-figure figcaption { font-size: var(--fs-meta); color: var(--text-3); }
 /* End of the story: a short gold rule, then share */
-.st-end { display: grid; justify-items: center; gap: var(--s-5); margin-top: var(--s-6); }
-.st-end::before { content: ""; width: 3rem; height: 1px; background: var(--gold-2); opacity: 0.7; }
+/* Share closes the text, aligned with it: no rule, no centring. */
+.st-end { display: grid; justify-items: start; gap: var(--s-4); margin-top: var(--s-3); }
+.st-credit { font-style: italic; font-size: var(--fs-small); color: var(--text-3); }
 .st-end .rp-act .icon { width: 1rem; height: 1rem; color: var(--gold-2); }
+
+/* Article body: the five block kinds (p, quote and figure above; subheads
+   and lists here), then the places the article is about. Gold line work on
+   the same leather, no boxes. */
+.st-h { margin-top: var(--s-6); display: grid; justify-items: start; gap: var(--s-3); font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.65rem); line-height: 1.15; letter-spacing: 0.01em; color: var(--text); }
+.st-h::before { content: ""; width: 2.5rem; height: 1px; background: var(--gold-2); }
+
+.st-list { display: grid; gap: var(--s-3); }
+.st-list li { position: relative; padding-left: 1.6rem; font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem); line-height: 1.7; color: var(--text-2); }
+.st-list li::before { content: ""; position: absolute; left: 0.2rem; top: 0.72em; width: 0.42rem; height: 0.42rem; background: var(--gold-2); transform: rotate(45deg); }
+
+/* Inline marks from the rich text: bold terms, italic closing lines, links
+   to other stories. */
+.st-prose strong { font-weight: 600; color: var(--text); }
+.st-prose em { font-style: italic; }
+.st-link { color: var(--gold-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: rgba(223, 185, 94, 0.45); transition: text-decoration-color var(--t-fast); }
+.st-link:hover { text-decoration-color: currentColor; }
+
+/* A place inside a guide: a smaller serif head under the section's. */
+.st-h3 { margin-top: var(--s-3); font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem); line-height: 1.2; letter-spacing: 0.01em; color: var(--gold-2); }
+.st-h3 + p { margin-top: calc(-1 * var(--s-3)); }
+
+/* Note: the assessor's line or a tip, set off by one gold rule. */
+.st-note { padding: 0.15rem 0 0.15rem 1.25rem; border-left: 2px solid rgba(223, 185, 94, 0.6); }
+.st-note p { font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem); line-height: 1.7; color: var(--text-2); text-wrap: pretty; }
+
+/* Tables (the day plan, the address book): gold hairlines, no boxes. On
+   narrow screens the table keeps its columns and scrolls sideways. */
+.st-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st-table:focus-visible { outline: 1px solid var(--gold-2); outline-offset: 4px; }
+.st-table table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+.st-table thead th { padding: 0 1rem 0.7rem 0; border-bottom: 1px solid rgba(223, 185, 94, 0.55); text-align: left; font-size: var(--fs-small); font-weight: 600; color: var(--gold-2); white-space: nowrap; }
+.st-table td, .st-table tbody th { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; vertical-align: top; color: var(--text-2); }
+.st-table tbody th { font-weight: 600; color: var(--text); }
+.st-table tr > :last-child { padding-right: 0; }
+
+/* The places an article is about, after its text: the site's photo cards
+   (as in Tempat lainnya) in one centred row, one card or four. On phones
+   the row scrolls sideways, the next card peeking in. */
+.st-places { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+.st-places-title { margin-bottom: var(--s-6); text-align: center; }
+.st-places-row { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1rem, 0.6rem + 1vw, 1.5rem); }
+.st-places-row > .pc { flex: 0 1 clamp(15rem, 12rem + 7vw, 19rem); }
+@media (max-width: 760px) {
+  .st-places-row {
+    flex-wrap: nowrap; justify-content: flex-start; gap: 0.875rem;
+    margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin);
+    scrollbar-width: none;
+  }
+  .st-places-row::-webkit-scrollbar { display: none; }
+  .st-places-row > .pc { flex: 0 0 74%; scroll-snap-align: start; }
+  .st-places-row > .pc:only-child { margin-inline: auto; }
+}
+
+/* Catatan 9 kriteria on the place page: one panel in the double gold rule
+   of the About page's note card, corners and crest included. Inside, the
+   three places of the criteria (4, 3, 2) side by side, split by fine gold
+   lines that fade at both ends. Centred, quiet, no fill behind the text. */
+.pk { position: relative; max-width: 72rem; margin: clamp(3rem, 2.5rem + 1.5vw, 4rem) auto 0; padding: clamp(3rem, 2.25rem + 2vw, 4.25rem) clamp(1.5rem, 0.75rem + 2.5vw, 3.5rem) clamp(2.5rem, 2rem + 1.5vw, 3.5rem); background: rgba(17, 12, 2, 0.45); }
+.pk::before, .pk::after { content: ""; position: absolute; pointer-events: none; }
+.pk::before { inset: 0; border: 1.5px solid rgba(223, 185, 94, 0.5); }
+.pk::after { inset: 6px; border: 0.7px solid rgba(223, 185, 94, 0.28); }
+.pk-corner { position: absolute; z-index: 1; width: 3.25rem; height: 3.25rem; }
+.pk-corner--tl { top: -1px; left: -1px; }
+.pk-corner--tr { top: -1px; right: -1px; transform: scaleX(-1); }
+.pk-corner--bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+.pk-corner--br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+.pk-crest { position: absolute; z-index: 1; top: -1px; left: 50%; width: 5.5rem; height: auto; padding-inline: 0.6rem; transform: translateX(-50%); background: #120d04; }
+
+.pk-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pk-col { position: relative; display: grid; align-content: start; justify-items: center; text-align: center; padding-inline: clamp(1rem, 0.25rem + 2vw, 2.5rem); }
+.pk-col + .pk-col::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, rgba(223, 185, 94, 0), rgba(223, 185, 94, 0.45) 18%, rgba(223, 185, 94, 0.45) 82%, rgba(223, 185, 94, 0)); }
+.pk-head { display: grid; justify-items: center; gap: 0.6rem; }
+.pk-n { font-family: var(--font-serif); font-weight: 700; font-size: clamp(3rem, 2.2rem + 2vw, 4.25rem); line-height: 0.9; background: var(--gold-gradient-fill); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pk-where { font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem); line-height: 1.05; letter-spacing: 0.01em; color: var(--text); }
+.pk-where .accent { font-style: normal; color: var(--gold-2); }
+.pk-rule { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 0.9rem; }
+.pk-rule i { display: block; width: 3.5rem; height: 5px; border-top: 1.2px solid rgba(223, 185, 94, 0.7); border-bottom: 0.6px solid rgba(223, 185, 94, 0.7); }
+.pk-rule i:first-child { -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); }
+.pk-rule i:last-child { -webkit-mask-image: linear-gradient(to right, #000, transparent); mask-image: linear-gradient(to right, #000, transparent); }
+.pk-rule b { width: 6px; height: 6px; transform: rotate(45deg); background: var(--gold-2); }
+.pk-list { display: grid; gap: 1.4rem; margin: 1.6rem 0 0; }
+.pk-item { display: grid; justify-items: center; gap: 0.4rem; }
+.pk-item dt { display: grid; justify-items: center; gap: 0.3rem; font-family: var(--font-serif); font-weight: 700; text-transform: uppercase; font-size: clamp(0.95rem, 0.88rem + 0.25vw, 1.0625rem); line-height: 1.15; letter-spacing: 0.01em; color: var(--text); }
+.pk-num { font-size: 0.95rem; line-height: 1; color: var(--gold-2); }
+.pk-item dd { margin: 0; max-width: 19rem; font-size: 0.9375rem; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+
+/* Narrow screens: the three places stack, split by the same fine lines. */
+@media (max-width: 860px) {
+  .pk-cols { grid-template-columns: 1fr; row-gap: clamp(2.25rem, 2rem + 2vw, 3rem); }
+  .pk-col { padding-inline: 0; }
+  .pk-col + .pk-col { padding-top: clamp(2.25rem, 2rem + 2vw, 3rem); }
+  .pk-col + .pk-col::before { top: 0; bottom: auto; left: 15%; right: 15%; width: auto; height: 1px; background: linear-gradient(to right, rgba(223, 185, 94, 0), rgba(223, 185, 94, 0.45) 30%, rgba(223, 185, 94, 0.45) 70%, rgba(223, 185, 94, 0)); }
+}
 
 /* ---- About ------------------------------------------------------------- */
 /* Hero: back link, centred headline and lead, then a full-bleed photo band */

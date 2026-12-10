@@ -91,6 +91,8 @@ const ICONS = {
   pause: '<path d="M9 6.5v11M15 6.5v11"/>',
   share: '<path d="M12 3.75v11"/><path d="m7.75 8 4.25-4.25L16.25 8"/><path d="M5.75 12.5v7.25h12.5V12.5"/>',
   pencil: '<path d="M4.75 19.25h3.75l10-10-3.75-3.75-10 10z"/><path d="m13 7 3.75 3.75"/>',
+  check: '<path d="m5.5 12.5 4 4 9-9.5"/>',
+  visited: '<circle cx="12" cy="12" r="8.25"/><path d="m8.4 12.3 2.5 2.5 4.9-5.1"/>',
   lock: '<rect x="5.75" y="10.5" width="12.5" height="9.25" rx="1.5"/><path d="M8.75 10.5V8a3.25 3.25 0 0 1 6.5 0v2.5"/>',
 };
 

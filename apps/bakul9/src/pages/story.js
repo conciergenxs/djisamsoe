@@ -5,8 +5,8 @@ import { longDate } from '../lib/format.js';
 import { icon } from '../components/graphics.js';
 import { frame } from '../components/frame.js';
 import { mountRise } from '../components/rise.js';
-import { storyTile, gildTitle } from '../components/ui.js';
-import { getStory, getStories, getPillars } from '../services/api.js';
+import { storyTile, gildTitle, placeCard } from '../components/ui.js';
+import { getStory, getStories, getPillars, getRestaurantsBySlugs } from '../services/api.js';
 import * as notFound from './not-found.js';
 
 /* Story page: an immersive read. The cover fills the screen with the
@@ -16,8 +16,42 @@ import * as notFound from './not-found.js';
    stories, closed by the frame above the footer. A thin gold line under
    the header tracks how far into the story the reader is. */
 
+/* Inline marks a rich text field gives: **bold**, *italic* and
+   [link](/path). Everything else is plain text, escaped. */
+const MARK = /\*\*(.+?)\*\*|\*(.+?)\*|\[(.+?)\]\((\S+?)\)/;
+const inline = (text) => {
+  const out = [];
+  let rest = text;
+  for (let m = MARK.exec(rest); m; m = MARK.exec(rest)) {
+    out.push(rest.slice(0, m.index));
+    if (m[1] != null) out.push(html`<strong>${inline(m[1])}</strong>`);
+    else if (m[2] != null) out.push(html`<em>${inline(m[2])}</em>`);
+    else out.push(html`<a href="${m[4]}" class="st-link">${inline(m[3])}</a>`);
+    rest = rest.slice(m.index + m[0].length);
+  }
+  out.push(rest);
+  return out;
+};
+
+/* Every article has the same body, built from the blocks any CMS rich text
+   editor offers: paragraphs, headings (2, or 3 for a place in a guide),
+   pull quotes, boxed notes, tables, photographs and bullet lists. */
 const block = (b) => {
-  if (b.type === 'p') return html`<p data-reveal="rise">${b.text}</p>`;
+  if (b.type === 'p') return html`<p data-reveal="rise">${inline(b.text)}</p>`;
+  if (b.type === 'h') {
+    return b.level === 3
+      ? html`<h3 class="st-h3" data-reveal="rise">${b.text}</h3>`
+      : html`<h2 class="st-h" data-reveal="rise">${b.text}</h2>`;
+  }
+  if (b.type === 'note') return html`<aside class="st-note" data-reveal="rise"><p>${inline(b.text)}</p></aside>`;
+  if (b.type === 'table') {
+    return html`<div class="st-table" data-reveal="rise" tabindex="0" role="region" aria-label="${b.head.join(', ')}">
+      <table>
+        <thead><tr>${b.head.map((t) => html`<th scope="col">${t}</th>`)}</tr></thead>
+        <tbody>${b.rows.map((r) => html`<tr>${r.map((c, k) => (k === 0 ? html`<th scope="row">${c}</th>` : html`<td>${c}</td>`))}</tr>`)}</tbody>
+      </table>
+    </div>`;
+  }
   if (b.type === 'quote') {
     return html`<blockquote class="st-quote" data-reveal="rise">
       <p><span class="st-quote-mark" aria-hidden="true">&ldquo;</span>${b.text}<span class="st-quote-mark" aria-hidden="true">&rdquo;</span></p>
@@ -26,9 +60,12 @@ const block = (b) => {
   }
   if (b.type === 'image') {
     return html`<figure class="st-figure">
-      <div class="st-figure-media media media--3x2 graded" data-reveal="unveil">${img(b.key, { alt: b.alt, sizes: '(min-width: 1000px) 54rem, 92vw', ratio: 3 / 2 })}</div>
+      <div class="st-figure-media media media--3x2 graded" data-reveal="unveil">${img(b.key, { alt: b.alt, sizes: '(min-width: 1000px) 62rem, 92vw', ratio: 3 / 2 })}</div>
       ${b.caption ? html`<figcaption>${b.caption}</figcaption>` : ''}
     </figure>`;
+  }
+  if (b.type === 'list') {
+    return html`<ul class="st-list" role="list" data-reveal="rise">${b.items.map((t) => html`<li>${inline(t)}</li>`)}</ul>`;
   }
   return '';
 };
@@ -42,6 +79,7 @@ export async function render(ctx) {
   const i = all.findIndex((x) => x.slug === s.slug);
   const more = [...all.slice(i + 1), ...all.slice(0, i)].slice(0, 4);
   const isVideo = s.format === 'video';
+  const places = await getRestaurantsBySlugs(s.restaurants || []);
 
   return {
     title: s.title,
@@ -67,7 +105,7 @@ export async function render(ctx) {
               <span>Putar video</span><span class="st-play-time">${s.duration}</span>
             </button>` : ''}
             <p class="st-byline" data-reveal="fade" data-delay="260">
-              <span>Oleh ${s.contributor}</span><span class="st-byline-meta"><span>${longDate(s.date)}</span>${isVideo ? '' : html`<span>${s.minutes} menit baca</span>`}</span>
+              <span>${longDate(s.date)}</span>${isVideo ? '' : html`<span>${s.minutes} menit baca</span>`}
             </p>
           </div>
         </header>
@@ -79,10 +117,17 @@ export async function render(ctx) {
               <div class="st-prose">
                 ${s.body.map(block)}
                 <footer class="st-end" data-reveal="rise">
+                  <p class="st-credit">Ditulis oleh Bakul 9</p>
                   <button type="button" class="rp-act" data-share>${icon('share')}<span data-share-label>Bagikan cerita</span></button>
                 </footer>
               </div>
             </div>
+            ${places.length ? html`<section class="st-places" aria-labelledby="places-title">
+              <div class="wrap">
+                <h2 id="places-title" class="rp-h2 st-places-title" data-reveal="lines">Tempat dalam <em class="accent">cerita ini</em></h2>
+                <div class="st-places-row">${places.map((r, k) => placeCard(r, { index: k, sizes: '(min-width: 760px) 19rem, 74vw' }))}</div>
+              </div>
+            </section>` : ''}
           </div>
         </section>
         </div>

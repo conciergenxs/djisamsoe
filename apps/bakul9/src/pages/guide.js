@@ -47,7 +47,7 @@ export async function render(ctx) {
           ${backLink(ctx, '/')}
           <div class="ab-hero-copy gd-copy">
             <h1 id="guide-title" class="ab-title" data-reveal="lines">Cari tempat <em class="accent">makan</em></h1>
-            <p class="ab-lead" data-reveal="rise" data-delay="150">Seleksi Bakul 9 tahun ini. Setiap tempat sudah kami datangi tiga kali, tanpa pemberitahuan.</p>
+            <p class="ab-lead" data-reveal="rise" data-delay="150">Seleksi Bakul 9 tahun ini. Setiap tempat sudah kami datangi tiga kali, tanpa kabar.</p>
           </div>
         </div>
       </section>
@@ -55,9 +55,9 @@ export async function render(ctx) {
       <section class="wrap gd-results" aria-labelledby="results-title">
         <div class="gd-bar" data-controls>
           <form class="gd-search" role="search" aria-label="Cari di Panduan" data-form>
-            <label for="q" class="visually-hidden">Cari restoran, area, atau hidangan</label>
+            <label for="q" class="visually-hidden">Cari tempat, area, atau hidangan</label>
             ${icon('search', 'gd-search-icon')}
-            <input id="q" name="q" type="search" class="gd-search-input" value="${state.q}" placeholder="Cari restoran, area, atau hidangan" autocomplete="off" enterkeyhint="search" />
+            <input id="q" name="q" type="search" class="gd-search-input" value="${state.q}" placeholder="Cari tempat, area, atau hidangan" autocomplete="off" enterkeyhint="search" />
           </form>
           <div class="gd-right">
             <h2 id="results-title" class="visually-hidden" aria-live="polite" data-summary>${summary(initial.length)}</h2>
@@ -70,7 +70,7 @@ export async function render(ctx) {
             </div>
             <div class="gd-pills-scroll">
               <fieldset class="gd-pills">
-                <legend class="visually-hidden">Pilar</legend>
+                <legend class="visually-hidden">Cocok untuk</legend>
                 ${PILLAR_BADGES.map((o) => html`<label class="gd-pill"><input type="radio" name="momen" value="${o.id}" ${o.id === state.momen ? 'checked' : ''} /><span class="gd-chip">${o.label}</span></label>`)}
               </fieldset>
             </div>

@@ -14,7 +14,7 @@ export const FAQ = [
     items: [
       { q: 'Bisakah sebuah tempat membayar supaya masuk seleksi?', a: 'Tidak bisa. Semua tempat dalam seleksi kami datangi tanpa pemberitahuan, dan setiap makanan kami bayar sendiri.' },
       { q: 'Warung langganan saya tidak masuk daftar. Kenapa?', a: 'Seleksi disusun per daerah dan diperbarui setiap tahun. Tempat yang belum masuk bisa saja belum kami datangi, atau belum memenuhi 9 kriteria pada kunjungan terakhir.' },
-      { q: 'Apa beda Layak Mampir, Layak Belok, dan Layak Dikejar?', a: 'Layak Mampir pantas didatangi saat Anda berada di sekitarnya. Layak Belok pantas membuat Anda keluar dari rute. Layak Dikejar pantas menjadi alasan perjalanan.' },
+      { q: 'Apa beda Layak Mampir, Layak Belok, dan Layak Dikejar?', a: 'Layak Mampir pantas didatangi saat Anda berada di sekitarnya. Layak Belok pantas membuat Anda memutar sedikit. Layak Dikejar pantas menjadi alasan perjalanan.' },
       { q: 'Bagaimana cara mengusulkan tempat?', a: 'Kirim nama tempat, kota, dan hidangan andalannya melalui layanan pelanggan djisamsoe.id. Setiap usulan kami catat untuk kunjungan berikutnya di daerah tersebut. Usulan tidak menjamin tempat masuk seleksi, karena semua tempat tetap melalui kunjungan penilai.' },
     ],
   },

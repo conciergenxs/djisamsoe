@@ -25,7 +25,7 @@ const pick = (stories, { q, topik, urut }) => {
   const words = fold(q).split(/\s+/).filter(Boolean);
   const list = stories.filter((s) => {
     if (topik === 'video' ? s.format !== 'video' : topik && s.pillar !== topik) return false;
-    const hay = fold([s.title, s.summary, s.contributor].join(' '));
+    const hay = fold([s.title, s.summary].join(' '));
     return words.every((w) => hay.includes(w));
   });
   if (urut === 'terlama') return list.reverse();   // getStories is newest first
@@ -49,7 +49,12 @@ const summary = (n) => html`${n} cerita`;
 export async function render(ctx) {
   const { query } = ctx;
   const [stories, pillars] = await Promise.all([getStories(), getPillars()]);
-  const topics = [{ id: '', label: 'Semua' }, ...pillars.map((p) => ({ id: p.id, label: p.name })), { id: 'video', label: 'Video' }];
+  // The Video chip shows only once there is a video to show.
+  const topics = [
+    { id: '', label: 'Semua' },
+    ...pillars.map((p) => ({ id: p.id, label: p.name })),
+    ...(stories.some((s) => s.format === 'video') ? [{ id: 'video', label: 'Video' }] : []),
+  ];
   const state = Object.fromEntries(FIELDS.map((f) => [f, query.get(f) || '']));
   if (!topics.some((t) => t.id === state.topik)) state.topik = '';
   if (!SORTS.some((o) => o.id === state.urut)) state.urut = '';
@@ -63,7 +68,7 @@ export async function render(ctx) {
           ${backLink(ctx, '/')}
           <div class="ab-hero-copy gd-copy">
             <h1 id="stories-title" class="ab-title" data-reveal="lines">Cerita dari <em class="accent">Dapur</em></h1>
-            <p class="ab-lead" data-reveal="rise" data-delay="150">Juru masak, bahan, dan teknik di balik tempat-tempat dalam seleksi kami. Ditulis dan direkam oleh tim penilai.</p>
+            <p class="ab-lead" data-reveal="rise" data-delay="150">Penilaian tempat dalam seleksi kami, dan cerita tentang orang dan dapur di baliknya.</p>
           </div>
         </div>
       </section>

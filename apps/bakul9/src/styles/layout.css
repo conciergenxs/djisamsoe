@@ -438,3 +438,17 @@ body:has(.explore, .rp-more) .site-footer { margin-top: 0; }
 .dss-mmenu-links a { display: flex; align-items: center; gap: 5px; padding: 10px 0; color: #fff0dd; font: 400 10px/22px var(--font-dss); }
 .dss-mmenu-links a:hover span { color: #dfb95e; }
 .dss-mmenu-links img { width: 24px; height: 24px; flex: none; }
+
+/* Drawer tabs: Tersimpan and Dikunjungi, set as the drawer's title. The
+   open list is in gold with a gold rule under it; the count sits beside. */
+.drawer-tabs { display: flex; gap: var(--s-5); }
+.drawer-tab { position: relative; display: inline-flex; align-items: baseline; gap: 0.45rem; padding: 0.35rem 0 0.55rem; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.1; color: var(--text-3); cursor: pointer; transition: color var(--t-fast); }
+.drawer-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold-2); transform: scaleX(0); transform-origin: left; transition: transform 360ms var(--ease-out); }
+.drawer-tab:hover { color: var(--text); }
+.drawer-tab[aria-selected="true"] { color: var(--gold-2); }
+.drawer-tab[aria-selected="true"]::after { transform: none; }
+.drawer-tab-n { font-family: var(--font-sans); font-size: var(--fs-meta); color: var(--gold); }
+.drawer-tab-n:empty { display: none; }
+.saved-been { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--fs-meta); color: var(--gold-2); }
+.saved-been .icon { width: 0.9rem; height: 0.9rem; flex: none; }
+.account-lists { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); }

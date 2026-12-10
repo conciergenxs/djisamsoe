@@ -175,31 +175,31 @@
   "ext": "webp"
  },
  "pilarKeluarga": {
-  "local": "/images/pilar/keluarga",
+  "local": "/images/pilar/keluarga-jalan",
   "widths": [
    480,
    800,
    1080
   ],
-  "ext": "webp"
+  "ext": "jpg"
  },
  "pilarBerdua": {
-  "local": "/images/pilar/berdua",
+  "local": "/images/pilar/berdua-jalan",
   "widths": [
    480,
    800,
    1080
   ],
-  "ext": "webp"
+  "ext": "jpg"
  },
  "pilarSendiri": {
-  "local": "/images/pilar/sendiri",
+  "local": "/images/pilar/sendiri-jalan",
   "widths": [
    480,
    800,
    1080
   ],
-  "ext": "webp"
+  "ext": "jpg"
  },
  "aboutHero": {
   "local": "/images/about/hero",
@@ -237,5 +237,75 @@
    1672
   ],
   "ext": "webp"
+ },
+ "ibuLauk": {
+  "local": "/images/cerita/ibu-lauk",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/traditional-street-food-vendor-in-central-java-37308388/"
+ },
+ "ibuHidangan": {
+  "local": "/images/cerita/ibu-hidangan",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600,
+   2400
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/traditional-indonesian-food-in-a-jakarta-market-38734531/"
+ },
+ "etalasePadang": {
+  "local": "/images/cerita/etalase-padang",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600,
+   2400
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/traditional-indonesian-food-stall-in-jakarta-37109664/"
+ },
+ "wajanTungku": {
+  "local": "/images/cerita/wajan-tungku",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600,
+   2400
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/traditional-cooking-process-in-gresik-indonesia-37309408/"
+ },
+ "kualiAsap": {
+  "local": "/images/cerita/kuali-asap",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600,
+   2400
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/traditional-vietnamese-cooking-with-steam-and-clay-pot-36090554/"
+ },
+ "makanMieAyam": {
+  "local": "/images/tempat/makan-mie-ayam",
+  "widths": [
+   480,
+   800,
+   1080,
+   1600
+  ],
+  "ext": "jpg",
+  "page": "https://www.pexels.com/photo/woman-enjoys-asian-noodle-dish-with-chopsticks-37287357/"
  }
 }

@@ -5,11 +5,11 @@ import { star } from '../components/graphics.js';
 import { frame, decoCorner, decoCrest } from '../components/frame.js';
 import { LEVELS, CRITERIA } from '../data/standards.js';
 
-/* Proses ulasan: an editorial note in three short paragraphs, not a
+/* Cara kami menilai: an editorial note in three short paragraphs, not a
    numbered procedure (the brief names the section but gives no steps). */
 const REVIEW = [
-  { head: ['Sebagai', 'tamu'], body: 'Penilai Bakul 9 datang sebagai tamu biasa. Mereka memesan dari menu yang sama, menunggu di antrean yang sama, dan membayar sendiri setiap hidangan.' },
-  { head: ['Lebih dari', 'sekali'], body: 'Setiap tempat kami datangi tiga kali, pada hari dan jam yang berbeda. Di setiap kunjungan, penilai menulis catatan untuk 9 kriteria.' },
+  { head: ['Sebagai', 'tamu'], body: 'Penilai Bakul 9 datang sebagai tamu biasa. Mereka memesan dari menu biasa, ikut mengantre, dan membayar sendiri.' },
+  { head: ['Tiga', 'kunjungan'], body: 'Setiap tempat kami datangi tiga kali, pada hari dan jam yang berbeda. Di setiap kunjungan, penilai menulis catatan untuk 9 kriteria.' },
   { head: ['Diputuskan', 'bersama'], body: 'Dewan penilai membaca catatan itu bersama, lalu memberi tingkat dalam sidang. Seleksi diperbarui setiap tahun, jadi tempat bisa naik, turun, atau dilepas dari daftar.' },
 ];
 
@@ -56,7 +56,7 @@ export async function render(ctx) {
           ${backLink(ctx, '/')}
           <div class="ab-hero-copy">
             <h1 id="about-title" class="ab-title" data-reveal="lines">Datang tanpa kabar,<br /><em class="accent">bayar sendiri</em></h1>
-            <p class="ab-lead" data-reveal="rise" data-delay="200">Bakul 9 adalah lembaga penilai tempat makan di Indonesia. Kami menetapkan standar, mendatangi tempatnya tanpa pemberitahuan, lalu mengumumkan hasilnya.</p>
+            <p class="ab-lead" data-reveal="rise" data-delay="200">Bakul 9 adalah lembaga penilai tempat makan di Indonesia. Kami menetapkan standarnya, lalu mendatangi setiap tempat tanpa janji temu.</p>
           </div>
         </div>
         <figure class="ab-band" data-reveal="unveil" data-delay="250">
@@ -67,7 +67,7 @@ export async function render(ctx) {
       <section class="wrap arti" aria-labelledby="arti-title">
         ${frame({ id: 'fr-arti' })}
         <div class="arti-head" data-reveal="rise">
-          <h2 id="arti-title" class="arti-statement">Di banyak rumah di Jawa, nasi datang ke meja dalam <em class="term">bakul</em>, lalu dibagi untuk <em>semua yang duduk.</em> Kami membagi penilaian dengan cara yang sama.</h2>
+          <h2 id="arti-title" class="arti-statement">Di banyak rumah di Jawa, nasi datang ke meja dalam <em class="term">bakul</em>, lalu dibagi untuk <em>semua yang duduk.</em> Penilaian kami juga dibagi begitu: di ruang makan, di atas meja, dan di dalam rasa.</h2>
         </div>
         <ol class="arti-rings" role="list">
           ${[['2', 'Di ruang makan'], ['3', 'Di atas meja'], ['4', 'Di dalam rasa']].map(([n, where], i) => html`<li class="arti-ring" data-reveal="fade" data-delay="${150 + i * 150}">
@@ -101,7 +101,7 @@ export async function render(ctx) {
       <section class="crit" id="kriteria" aria-labelledby="kriteria-title">
         <div class="wrap tiers-head">
           <h2 id="kriteria-title" class="tiers-title" data-reveal="lines">9 <em class="accent">kriteria</em></h2>
-          <p class="tiers-copy" data-reveal="rise" data-delay="150">Kami mencatat tanpa angka. Setiap hidangan punya ukuran tepatnya sendiri.</p>
+          <p class="tiers-copy" data-reveal="rise" data-delay="150">Kami mencatat tanpa angka. Rendang dan soto tidak bisa diukur dengan penggaris yang sama.</p>
         </div>
         <div class="wrap sk" data-reveal="fold">
           ${CRIT_GROUPS.map(leaf)}
@@ -114,8 +114,8 @@ export async function render(ctx) {
         </div>
         <div class="wrap rev-in">
           <div class="rev-head">
-            <h2 id="proses-title" class="rev-title" data-reveal="lines">Proses <em class="accent">ulasan</em></h2>
-            <blockquote class="rev-quote" data-reveal="rise" data-delay="150"><p>Yang kami cari adalah rasa yang <em class="accent">tidak berubah.</em></p></blockquote>
+            <h2 id="proses-title" class="rev-title" data-reveal="lines">Cara kami <em class="accent">menilai</em></h2>
+            <blockquote class="rev-quote" data-reveal="rise" data-delay="150"><p>Rasanya harus sama <em class="accent">setiap kali kami datang.</em></p></blockquote>
           </div>
           <div class="rev-card" data-reveal="rise" data-delay="250">
             ${decoCorner('rev-tl', 'rev-corner rev-corner--tl')}${decoCorner('rev-tr', 'rev-corner rev-corner--tr')}${decoCorner('rev-bl', 'rev-corner rev-corner--bl')}${decoCorner('rev-br', 'rev-corner rev-corner--br')}

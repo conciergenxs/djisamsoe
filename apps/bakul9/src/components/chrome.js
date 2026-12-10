@@ -3,6 +3,9 @@ import { emblem, icon, dssLogo } from './graphics.js';
 import { STAR, AWARD, INFO } from './dss-icons.js';
 import { levelMark } from './ui.js';
 import { saved } from '../store/saved.js';
+import { visited } from '../store/visited.js';
+import { longDate } from '../lib/format.js';
+import { img } from '../lib/image.js';
 import { getRestaurantsBySlugs } from '../services/api.js';
 import { navigate } from '../lib/router.js';
 
@@ -180,15 +183,26 @@ const menuDialog = () => html`
     </div>
   </dialog>`;
 
-/* ---- Saved drawer ------------------------------------------------------ */
+/* ---- Saved drawer ------------------------------------------------------
+   The reader's two lists, as in the Michelin Guide: places saved for later
+   (Tersimpan) and places already visited (Dikunjungi), one tab each. */
+const LISTS = [
+  { id: 'saved', name: 'Tersimpan', count: () => saved.count() },
+  { id: 'visited', name: 'Dikunjungi', count: () => visited.count() },
+];
+let listTab = 'saved';
+
 const savedDialog = () => html`
   <dialog data-lenis-prevent class="drawer" id="saved-drawer" aria-labelledby="saved-title">
     <div class="drawer-inner">
       <div class="drawer-head">
-        <h2 id="saved-title" class="t-h3">Tersimpan</h2>
+        <h2 id="saved-title" class="visually-hidden">Daftar tempat saya</h2>
+        <div class="drawer-tabs" role="tablist" aria-labelledby="saved-title">
+          ${LISTS.map((l) => html`<button type="button" role="tab" class="drawer-tab" id="tab-${l.id}" data-list-tab="${l.id}" aria-controls="saved-panel" aria-selected="false">${l.name}<span class="drawer-tab-n" data-list-count="${l.id}">${l.count() || ''}</span></button>`)}
+        </div>
         <button type="button" class="tool" data-close aria-label="Tutup">${icon('close')}</button>
       </div>
-      <div class="drawer-body" data-saved-list></div>
+      <div class="drawer-body" id="saved-panel" role="tabpanel" data-saved-list></div>
     </div>
   </dialog>`;
 
@@ -201,8 +215,11 @@ const accountDialog = () => html`
       <button type="button" class="tool account-close" data-close aria-label="Tutup">${icon('close')}</button>
       ${emblem({ className: 'account-emblem' })}
       <h2 id="account-title" class="t-h3">Masuk ke Bakul 9</h2>
-      <p class="t-small t-muted">Tempat yang Anda simpan tercatat di perangkat ini.</p>
-      <button type="button" class="btn" data-open-saved>Lihat Tersimpan <span class="saved-count" data-saved-count>${saved.count() || ''}</span></button>
+      <p class="t-small t-muted">Tempat yang Anda simpan dan yang sudah Anda kunjungi tercatat di perangkat ini.</p>
+      <div class="account-lists">
+        <button type="button" class="btn" data-open-saved="saved">Lihat Tersimpan <span class="saved-count" data-saved-count>${saved.count() || ''}</span></button>
+        <button type="button" class="btn" data-open-saved="visited">Lihat Dikunjungi <span class="saved-count" data-list-count="visited">${visited.count() || ''}</span></button>
+      </div>
     </div>
   </dialog>`;
 
@@ -228,11 +245,41 @@ export const savedListMarkup = (list) => {
     </li>`)}</ul>`;
 };
 
+export const visitedListMarkup = (list) => {
+  if (!list.length) {
+    return html`<div class="saved-empty">
+      <p class="t-lead">Belum ada tempat yang ditandai.</p>
+      <p class="t-small t-muted">Sudah makan di salah satu tempat kami? Buka halamannya dan pilih ${icon('visited', 'icon-inline')} Pernah ke sini. Tempat itu tercatat di sini bersama tanggal kunjungannya.</p>
+      <a href="/panduan" class="btn" data-close>Buka Panduan</a>
+    </div>`;
+  }
+  return html`<ul role="list" class="saved-list">${list.map((r) => html`
+    <li class="saved-item">
+      <a href="/tempat/${r.slug}" class="saved-link" data-close>
+        <span class="media media--1x1 graded">${img(r.hero, { alt: '', sizes: '88px', ratio: 1, max: 480 })}</span>
+        <span class="saved-text">
+          <span class="saved-name">${r.name}</span>
+          <span class="t-meta">${r.area}, ${r.city}</span>
+          <span class="saved-been">${icon('check')}Dikunjungi ${longDate(visited.date(r.slug))}</span>
+        </span>
+      </a>
+      <button type="button" class="saved-remove" data-unvisit="${r.slug}" data-name="${r.name}" aria-label="Hapus ${r.name} dari Dikunjungi">${icon('close')}</button>
+    </li>`)}</ul>`;
+};
+
 const refreshSaved = async () => {
   const box = $('[data-saved-list]');
   if (!box) return;
-  const list = await getRestaurantsBySlugs(saved.all());
-  box.innerHTML = savedListMarkup(list).toString();
+  $$('[data-list-tab]').forEach((t) => {
+    const on = t.dataset.listTab === listTab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  box.setAttribute('aria-labelledby', `tab-${listTab}`);
+  const tab = listTab;
+  const list = await getRestaurantsBySlugs(tab === 'visited' ? visited.all() : saved.all());
+  if (tab !== listTab) return;   // switched tabs while loading
+  box.innerHTML = (tab === 'visited' ? visitedListMarkup(list) : savedListMarkup(list)).toString();
 };
 
 /* ---- Footer ------------------------------------------------------------ */
@@ -295,7 +342,9 @@ export const mountOverlays = () => {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-open-menu]')) open(menu);
     if (e.target.closest('[data-open-account]')) open(account);
-    if (e.target.closest('[data-open-saved]')) {
+    const opener = e.target.closest('[data-open-saved]');
+    if (opener) {
+      listTab = opener.dataset.openSaved === 'visited' ? 'visited' : 'saved';
       // One modal at a time: Tersimpan opens from the menu or the account dialog.
       [menu, account].forEach((d) => {
         if (d.open) { d.classList.remove('is-open'); d.close(); }
@@ -303,6 +352,18 @@ export const mountOverlays = () => {
       document.documentElement.classList.remove('has-dialog');
       refreshSaved();
       open(drawer);
+    }
+
+    const tab = e.target.closest('[data-list-tab]');
+    if (tab && tab.dataset.listTab !== listTab) {
+      listTab = tab.dataset.listTab;
+      refreshSaved();
+    }
+
+    const unvisit = e.target.closest('[data-unvisit]');
+    if (unvisit) {
+      visited.remove(unvisit.dataset.unvisit);
+      announce(`${unvisit.dataset.name} dihapus dari Dikunjungi`);
     }
 
     const unsave = e.target.closest('[data-unsave]');
@@ -328,8 +389,24 @@ export const mountOverlays = () => {
       const label = b.querySelector('[data-save-label]');
       if (label) label.textContent = on ? 'Tersimpan' : 'Simpan tempat';
     });
-    if (drawer.open) refreshSaved();
-    $$('[data-saved-count]').forEach((c) => { c.textContent = saved.count() || ''; });
+    if (drawer.open && listTab === 'saved') refreshSaved();
+    $$('[data-saved-count], [data-list-count="saved"]').forEach((c) => { c.textContent = saved.count() || ''; });
+  });
+
+  // Visited marks on cards, the tab count and the open list follow the store.
+  visited.subscribe(() => {
+    $$('[data-been]').forEach((m) => { m.hidden = !visited.has(m.dataset.been); });
+    $$('[data-list-count="visited"]').forEach((c) => { c.textContent = visited.count() || ''; });
+    if (drawer.open && listTab === 'visited') refreshSaved();
+  });
+
+  // Arrow keys move between the two list tabs.
+  drawer.addEventListener('keydown', (e) => {
+    const tab = e.target.closest('[data-list-tab]');
+    if (!tab || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    listTab = LISTS[(LISTS.findIndex((l) => l.id === listTab) + 1) % LISTS.length].id;
+    refreshSaved();
+    $(`[data-list-tab="${listTab}"]`).focus();
   });
 
   return { closeAll: () => { close(menu); close(drawer); close(account); } };

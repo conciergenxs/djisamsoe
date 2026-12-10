@@ -2,6 +2,7 @@ import { html } from '../lib/dom.js';
 import { img } from '../lib/image.js';
 import { priceRange, rupiah, longDate } from '../lib/format.js';
 import { saved } from '../store/saved.js';
+import { visited } from '../store/visited.js';
 import { rating, icon } from './graphics.js';
 
 /* ---- Rating: the place's stars out of 9, nothing else ------------------ */
@@ -20,6 +21,12 @@ export const saveButton = (r, { variant = 'text' } = {}) => {
   >${icon('bookmark')}${variant === 'icon' ? '' : html`<span data-save-label>${on ? 'Tersimpan' : 'Simpan tempat'}</span>`}</button>`;
 };
 
+/* ---- Visited mark ------------------------------------------------------
+   A gold "Dikunjungi" tag on a card's photo for places the reader has been
+   to. Always in the markup so it can appear or go without a re-render. */
+export const visitedMark = (r, className = '') =>
+  html`<span class="been ${className}" data-been="${r.slug}" ${visited.has(r.slug) ? '' : 'hidden'}>${icon('check')}Dikunjungi</span>`;
+
 /* ---- Restaurant card (listing) ----------------------------------------
    Image, then text set directly on the page: no box, no border. */
 export const restaurantCard = (r, { sizes = '(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 92vw', extra = '', index = 0 } = {}) => html`
@@ -28,6 +35,7 @@ export const restaurantCard = (r, { sizes = '(min-width: 1100px) 30vw, (min-widt
       <a href="/tempat/${r.slug}" class="media media--4x5 graded" data-vt="${r.slug}" tabindex="-1" aria-hidden="true">
         ${img(r.hero, { alt: '', sizes, ratio: 4 / 5, max: 1440 })}
       </a>
+      ${visitedMark(r, 'r-card-been')}
       <div class="r-card-save">${saveButton(r, { variant: 'icon' })}</div>
     </div>
     <div class="r-card-body">
@@ -60,6 +68,7 @@ export const placeCard = (r, { index = 0, sizes = '(min-width: 1100px) 23vw, (mi
     <a href="/tempat/${r.slug}" class="pc-link" data-vt-link="${r.slug}">
       <span class="pc-media media" data-vt="${r.slug}">${img(r.hero, { alt: '', sizes, ratio: 3 / 4, max: 1080, position: r.heroPosition })}</span>
       <span class="pc-shade" aria-hidden="true"></span>
+      ${visitedMark(r, 'pc-been')}
       <span class="pc-body">
         ${rating(r.stars, 'pc-stars')}
         <span class="pc-name">${r.name}</span>

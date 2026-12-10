@@ -16,8 +16,8 @@ export const LEVELS = [
     id: 'belok',
     name: 'Layak Belok',
     stars: 2,
-    line: 'Pantas keluar dari rute untuk datang.',
-    body: 'Tempat dengan hidangan yang membuat perjalanan sedikit lebih jauh terasa sepadan.',
+    line: 'Pantas memutar sedikit.',
+    body: 'Hidangannya sepadan dengan jalan yang sedikit lebih jauh.',
   },
   {
     id: 'dikejar',
@@ -33,22 +33,30 @@ export const levelById = (id) => LEVELS.find((l) => l.id === id);
 /** The 9 assessment criteria, in the order supplied in the brief.
  *  `short` is a one-line version for compact layouts (the About page). */
 export const CRITERIA = [
-  { id: 'rasa', n: 1, name: 'Rasa otentik', short: 'Setia pada pakem daerah asal hidangannya.', body: 'Rasa yang setia pada asal hidangannya. Penilai membandingkan dengan pakem daerah, lalu mencatat bila ada penyimpangan.' },
-  { id: 'bumbu', n: 2, name: 'Teknik mengolah bumbu', short: 'Bumbu dihaluskan, ditumis, dan dimatangkan sampai tidak langu.', body: 'Cara bumbu dihaluskan, ditumis, dan dimatangkan. Bumbu yang matang tidak meninggalkan rasa langu.' },
+  { id: 'rasa', n: 1, name: 'Rasa autentik', short: 'Setia pada pakem daerah asal hidangannya.', body: 'Rasa yang setia pada asal hidangannya. Penilai membandingkan dengan pakem daerah, lalu mencatat bila ada penyimpangan.' },
+  { id: 'bumbu', n: 2, name: 'Teknik mengolah bumbu', short: 'Bumbu ditumis sampai matang dan tidak langu.', body: 'Cara bumbu dihaluskan dan ditumis sampai matang. Bumbu yang matang tidak meninggalkan rasa langu.' },
   { id: 'keunikan', n: 3, name: 'Keunikan', short: 'Resep keluarga, bahan lokal, atau cara masak yang jarang ditemukan.', body: 'Hal yang hanya ditemukan di tempat itu. Resep keluarga, bahan lokal, atau cara masak yang jarang dipakai lagi.' },
-  { id: 'kesegaran', n: 4, name: 'Kesegaran bahan', short: 'Daging, sayur, dan rempah yang dipakai hari itu.', body: 'Daging, sayur, dan rempah yang dipakai hari itu. Penilai memeriksa tekstur, warna, dan aroma.' },
+  { id: 'kesegaran', n: 4, name: 'Kesegaran bahan', short: 'Daging, sayur, dan rempah yang dipakai hari itu.', body: 'Daging, sayur, dan rempah yang dipakai hari itu. Penilai memeriksa tekstur dan aromanya.' },
   { id: 'tampilan', n: 5, name: 'Tampilan', short: 'Penyajian rapi dan jujur, sesuai yang tertulis di menu.', body: 'Penyajian yang rapi dan jujur. Hidangan datang seperti yang tertulis di menu.' },
   { id: 'porsi', n: 6, name: 'Porsi', short: 'Sesuai harga, untuk makan sendiri maupun berbagi.', body: 'Porsi yang sesuai harga. Kami mencatat porsi untuk satu orang dan porsi untuk berbagi.' },
-  { id: 'harga', n: 7, name: 'Harga', short: 'Wajar untuk bahan dan kerja di balik hidangan.', body: 'Harga yang wajar untuk bahan dan kerja di balik hidangan. Setiap makanan kami bayar sendiri.' },
+  { id: 'harga', n: 7, name: 'Harga', short: 'Wajar untuk bahan dan tenaga yang dipakai.', body: 'Harga yang wajar untuk bahan dan tenaga yang dipakai. Setiap makanan kami bayar sendiri.' },
   { id: 'pelayanan', n: 8, name: 'Pelayanan', short: 'Cara tamu disambut dan dilayani, juga pada jam ramai.', body: 'Cara tamu disambut dan dilayani, termasuk pada jam paling ramai.' },
-  { id: 'kebersihan', n: 9, name: 'Kebersihan', short: 'Dapur, alat makan, dan area makan, dilihat dari kursi tamu.', body: 'Dapur yang terlihat, alat makan, dan area makan. Penilai memeriksa dari kursi tamu.' },
+  { id: 'kebersihan', n: 9, name: 'Kebersihan', short: 'Dapur dan alat makan, dilihat dari kursi tamu.', body: 'Dapur yang terlihat, alat makan, dan area makan. Penilai memeriksa dari kursi tamu.' },
+];
+
+/** The 9 criteria in their three places (2 + 3 + 4), as on the About page.
+ *  Articles list them from the plate outwards: rasa, meja, ruang makan. */
+export const CRITERIA_GROUPS = [
+  { name: 'Di dalam rasa', ids: ['rasa', 'bumbu', 'keunikan', 'kesegaran'] },
+  { name: 'Di atas meja', ids: ['tampilan', 'porsi', 'harga'] },
+  { name: 'Di ruang makan', ids: ['pelayanan', 'kebersihan'] },
 ];
 
 /** Dining collections ("Mau makan sama siapa?"). */
 export const COLLECTIONS = [
   {
     id: 'keluarga',
-    name: 'Makan Bareng Keluarga',
+    name: 'Makan Bersama Keluarga',
     short: 'Keluarga',
     image: 'mejaBerbagi',
     imageAlt: 'Beberapa piring lauk dan nasi di atas meja, dilihat dari atas, siap dibagi',

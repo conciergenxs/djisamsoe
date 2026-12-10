@@ -15,7 +15,7 @@ import { getCoverSlides, getStories, getPillars, countByOccasion, searchRestaura
    Headlines are short and spoken, like a line on a menu board. */
 const POSTERS = {
   keluarga: { image: 'pilarKeluarga', head: html`Satu meja, <em class="poster-em">semua kebagian</em>`, layout: 'tr', position: '50% 40%' },
-  berdua: { image: 'pilarBerdua', head: html`Meja <em class="poster-em">untuk dua</em>, tanpa buru-buru`, layout: 'br', position: '50% 40%' },
+  berdua: { image: 'pilarBerdua', head: html`Berdua, <em class="poster-em">boleh lama-lama</em>`, layout: 'br', position: '50% 40%' },
   sendiri: { image: 'pilarSendiri', head: html`Datang <em class="poster-em">sendiri</em>, tetap dijamu`, layout: 'tc', position: '50% 40%' },
 };
 
@@ -23,7 +23,7 @@ const POSTERS = {
    Full-bleed photograph on the shared rail grid:
      rail          | content                       | right
      01 / 04       | Sate Arang / Pak Rebo (title) | ★★★ Layak Dikejar
-     ⌖ location    | description + Baca ulasan     | ‹ ›
+     ⌖ location    | description + Lihat penilaian    | ‹ ›
    Advances on its own every 6 seconds; pauses only while the pointer is on
    the arrows, a keyboard user is inside, or the tab is hidden. */
 const INTERVAL = 6000;
@@ -107,7 +107,7 @@ const pickEffect = () => {
 };
 
 const cover = (slides) => html`
-  <section class="cover" data-cover data-fx="${pickEffect()}" aria-roledescription="carousel" aria-label="Pilihan editor dan tempat dalam seleksi" style="--interval:${INTERVAL}ms">
+  <section class="cover" data-cover data-fx="${pickEffect()}" aria-roledescription="carousel" aria-label="Pilihan penilai dan tempat dalam seleksi" style="--interval:${INTERVAL}ms">
     <h1 class="visually-hidden">Bakul 9, panduan kuliner Indonesia</h1>
     <div class="cover-media">
       ${slides.map((s, i) => html`
@@ -139,7 +139,7 @@ const cover = (slides) => html`
             <p class="cover-place">${icon('pin')}${r.area}, ${r.city}</p>
             <div class="cover-copy">
               <p class="cover-desc">${r.note}</p>
-              <a href="/tempat/${r.slug}" class="cover-read" data-vt-link="${r.slug}">Baca ulasan<span class="visually-hidden"> ${r.name}</span></a>
+              <a href="/tempat/${r.slug}" class="cover-read" data-vt-link="${r.slug}">Lihat penilaian<span class="visually-hidden"> ${r.name}</span></a>
             </div>
           </div>`;
         })}
@@ -296,9 +296,9 @@ const doors = (counts) => html`
     <div class="ma-stage wrap">
       ${frame({ id: 'fr-ma' })}
       <div class="ma">
-      <h2 id="doors-title" class="ma-title" data-reveal="lines">Kami menilai,<br />bukan <em class="accent">memuji</em></h2>
+      <h2 id="doors-title" class="ma-title" data-reveal="lines">Kami datang tiga kali<br />sebelum <em class="accent">menilai</em></h2>
       <div class="ma-copy" data-reveal="rise" data-delay="200">
-        <p>Bakul 9 adalah lembaga penilai tempat makan di Indonesia. Setiap tempat kami datangi tanpa pemberitahuan, kami bayar sendiri, lalu kami catat dengan 9 kriteria. Hasilnya kami susun menurut siapa yang duduk di meja: bareng keluarga, berdua, atau sendiri.</p>
+        <p>Bakul 9 adalah lembaga penilai tempat makan di Indonesia. Setiap tempat kami datangi sebagai tamu biasa, lalu kami nilai dengan 9 kriteria. Hasilnya kami kelompokkan untuk makan bersama keluarga, berdua, atau sendiri.</p>
         <a href="/tentang" class="btn-gold ma-more">Lihat detail ${icon('arrow')}</a>
       </div>
       </div>
@@ -332,7 +332,8 @@ const mountCoverScroll = (root) => mountRise(root.querySelector('[data-cover]'),
 ]);
 
 /* ---- Section 3: Cerita dari Dapur -----------------------------------------
-   Three stories as blades, like bamboo strips in a bakul. One is open (a 4:5
+   The three newest Di Balik Racikan stories (the section's copy is that
+   pillar's), as blades, like bamboo strips in a bakul. One is open (a 4:5
    photograph with its badges top-left; date, title, summary and link at the
    foot), the other two are narrow strips with a number and the title
    running up. Pointer or keyboard focus opens a strip; on touch the first
@@ -374,7 +375,7 @@ const kitchen = (stories, pillars) => html`
       <div class="kitchen-intro">
         <div class="kitchen-head">
           <h2 id="kitchen-title" class="kitchen-title" data-reveal="lines">Cerita dari<br /><em class="accent">Dapur</em></h2>
-          <p class="kitchen-copy" data-reveal="rise" data-delay="150">Juru masak, hidangan, dan teknik di balik tempat-tempat dalam seleksi kami. Setiap cerita kami tulis setelah melihat langsung prosesnya di dapur, dari bahan pertama sampai hidangan tersaji.</p>
+          <p class="kitchen-copy" data-reveal="rise" data-delay="150">Cerita tentang orang dan dapur di balik tempat-tempat dalam seleksi kami. Semuanya kami tulis setelah melihat sendiri prosesnya.</p>
         </div>
         <a href="/cerita" class="btn-gold btn-gold--lg kitchen-all" data-reveal="rise" data-delay="250">Lihat semua cerita ${icon('arrow')}</a>
       </div>
@@ -441,11 +442,11 @@ const explore = (all, coverSlugs) => {
   <section class="explore section" aria-labelledby="explore-title" data-explore>
     <div class="wrap explore-head">
       <div class="explore-copy">
-        <h2 id="explore-title" class="explore-title" data-reveal="lines">Cari meja <em class="accent">berikutnya</em></h2>
+        <h2 id="explore-title" class="explore-title" data-reveal="lines">Tempat lain dalam <em class="accent">seleksi</em></h2>
       </div>
       <!-- Right column: the description, with the arrows under it -->
       <div class="explore-side">
-        <p class="explore-text" data-reveal="rise" data-delay="150">Yang tampil di sini baru sebagian. Di Panduan, setiap tempat punya tingkat, catatan 9 kriteria, dan cerita dari kunjungan kami.</p>
+        <p class="explore-text" data-reveal="rise" data-delay="150">Yang tampil di sini baru sebagian. Di Panduan, setiap tempat punya tingkat, catatan penilai, dan rekomendasi menu.</p>
         <div class="explore-nav">
         <button type="button" class="explore-arrow" data-explore-prev aria-label="Tempat sebelumnya" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
         <button type="button" class="explore-arrow" data-explore-next aria-label="Tempat berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
@@ -499,7 +500,7 @@ const mountExplore = (root) => {
 };
 
 export async function render() {
-  const [slides, stories, pillars, all] = await Promise.all([getCoverSlides(), getStories(), getPillars(), searchRestaurants({})]);
+  const [slides, stories, pillars, all] = await Promise.all([getCoverSlides(), getStories({ pillar: 'di-balik-racikan' }), getPillars(), searchRestaurants({})]);
   const counts = countByOccasion();
   return {
     title: '',

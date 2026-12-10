@@ -8,15 +8,17 @@ import { frame } from '../components/frame.js';
 import { mountDeck } from '../components/deck.js';
 import { mountRise } from '../components/rise.js';
 import { saveButton, placeCard, priceMark } from '../components/ui.js';
+import { criteriaNotes } from '../components/criteria.js';
 import { COLLECTIONS } from '../data/standards.js';
+import { visited, today } from '../store/visited.js';
 import { getRestaurant, searchRestaurants } from '../services/api.js';
 import * as notFound from './not-found.js';
 
 /* Restaurant profile, in the home and Panduan style:
    hero (name, level, the facts that decide a visit)
-   → editor's review (level, save / share / private note, one headline,
-   one paragraph) → gallery → menu → who it suits → location (map) →
-   more places.
+   → assessor's note (level, save / share / private note, one headline,
+   one paragraph) → gallery → menu → location (map) → the 9 criteria →
+   who it suits → more places.
    Each fact appears once. */
 
 /* A private note: the reader's own reminder about a place (what to order
@@ -46,6 +48,11 @@ const writeNote = (slug, text) => {
   try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch { /* storage full or blocked */ }
 };
 const noteLabel = (has) => (has ? 'Catatan saya' : 'Tulis catatan');
+
+/* Visited, as in the Michelin Guide: one tap marks the place as visited
+   today; tapped again it opens the visit date to change it or take the mark
+   off. The date shows under the actions and in the Dikunjungi list. */
+const visitLabel = (on) => (on ? 'Dikunjungi' : 'Pernah ke sini');
 const sentOn = (at) => {
   const d = new Date(at);
   return longDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
@@ -105,11 +112,13 @@ export async function render(ctx) {
             <p class="rp-ed-level" data-reveal="fade">${rating(r.stars, 'rp-ed-stars')}</p>
             <div class="rp-ed-acts" data-reveal="rise">
               ${saveButton(r)}
+              <button type="button" class="rp-act" data-visit aria-pressed="false">${icon('visited')}<span data-visit-label>${visitLabel(false)}</span></button>
               <button type="button" class="rp-act" data-map>${icon('pin')}<span>Lihat lokasi</span></button>
               <button type="button" class="rp-act" data-share>${icon('share')}<span data-share-label>Bagikan</span></button>
               <button type="button" class="rp-act" data-note-open aria-haspopup="dialog">${icon('pencil')}<span data-note-label>Tulis catatan</span></button>
             </div>
-            <h2 id="review-title" class="rp-ed-title" data-reveal="fade">Ulasan <em class="accent">editor</em></h2>
+            <p class="rp-visit" data-visit-line hidden>${icon('check')}<span>Kamu ke sini pada <span data-visit-date></span>.</span> <span class="rp-visit-acts"><button type="button" class="rp-visit-edit" data-visit-edit aria-haspopup="dialog">Ubah tanggal</button><button type="button" class="rp-visit-edit" data-open-saved="visited" aria-haspopup="dialog">Lihat daftar</button></span></p>
+            <h2 id="review-title" class="rp-ed-title" data-reveal="fade">Catatan <em class="accent">penilai</em></h2>
             <p class="rp-ed-head" data-reveal="rise"><span class="rp-ed-q" aria-hidden="true">&ldquo;</span>${gildVerdict(r)}<span class="rp-ed-q" aria-hidden="true">&rdquo;</span></p>
             <p class="rp-ed-body" data-reveal="rise">${r.note} ${r.review.rasa} ${r.review.suasana}</p>
           </div>
@@ -127,6 +136,21 @@ export async function render(ctx) {
                 <span class="note-count" data-note-count aria-live="polite">0 / ${NOTE_MAX}</span>
                 <button type="button" class="note-del" data-note-del hidden>Hapus</button>
                 <button type="submit" class="btn btn-gold note-save">Simpan catatan</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog data-lenis-prevent class="note-dlg" aria-labelledby="visit-title" data-visit-dialog>
+            <form method="dialog" class="note-in" data-visit-form>
+              <button type="button" class="tool note-close" data-dlg-close aria-label="Tutup">${icon('close')}</button>
+              <h2 id="visit-title" class="note-title">Tanggal <em class="accent">kunjungan</em></h2>
+              <p class="note-lead">Kapan kamu makan di ${r.name}? Tanggal ini tercatat di daftar Dikunjungi, bersama tempat lain yang sudah kamu datangi.</p>
+              <label class="visit-field">
+                <span class="visit-field-label">Tanggal kunjungan</span>
+                <input type="date" name="date" required max="${today()}" data-visit-input />
+              </label>
+              <div class="note-foot visit-foot">
+                <button type="button" class="note-del" data-visit-del>Hapus tanda</button>
+                <button type="submit" class="btn btn-gold note-save">Simpan tanggal</button>
               </div>
             </form>
           </dialog>
@@ -167,6 +191,29 @@ export async function render(ctx) {
           </ul>
         </section>
 
+        <section class="rp-block rp-loc" id="lokasi" aria-labelledby="loc-title">
+          <div class="wrap rp-dish-head">
+            <h2 id="loc-title" class="rp-h2" data-reveal="lines">Lokasi <em class="accent">tempat</em></h2>
+          </div>
+          <div class="wrap">
+            <div class="loc" data-reveal="rise">
+              <iframe class="loc-map" src="https://www.google.com/maps?q=${encodeURIComponent(`${r.area}, ${r.city}`)}&z=14&output=embed" title="Peta ${r.area}, ${r.city}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <div class="loc-card">
+                <p class="loc-name">${r.name}</p>
+                <p class="loc-place">${icon('pin')}${r.area}, ${r.city}</p>
+                <a class="btn-gold loc-go" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.area}, ${r.city}`)}" target="_blank" rel="noopener" data-external>Petunjuk arah</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${r.criteria ? html`<section class="rp-block rp-crit" aria-labelledby="crit-title">
+          <div class="wrap rp-dish-head">
+            <h2 id="crit-title" class="rp-h2" data-reveal="lines">Catatan <em class="accent">9 kriteria</em></h2>
+          </div>
+          <div class="wrap">${criteriaNotes(r)}</div>
+        </section>` : ''}
+
         ${suits.length ? html`<section class="rp-block rp-fit" aria-labelledby="suits-title">
           <div class="wrap rp-dish-head">
             <h2 id="suits-title" class="rp-h2" data-reveal="lines">Cocok <em class="accent">untuk</em></h2>
@@ -183,22 +230,6 @@ export async function render(ctx) {
             })}
           </ul>
         </section>` : ''}
-
-        <section class="rp-block rp-loc" id="lokasi" aria-labelledby="loc-title">
-          <div class="wrap rp-dish-head">
-            <h2 id="loc-title" class="rp-h2" data-reveal="lines">Lokasi <em class="accent">tempat</em></h2>
-          </div>
-          <div class="wrap">
-            <div class="loc" data-reveal="rise">
-              <iframe class="loc-map" src="https://www.google.com/maps?q=${encodeURIComponent(`${r.area}, ${r.city}`)}&z=14&output=embed" title="Peta ${r.area}, ${r.city}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-              <div class="loc-card">
-                <p class="loc-name">${r.name}</p>
-                <p class="loc-place">${icon('pin')}${r.area}, ${r.city}</p>
-                <a class="btn-gold loc-go" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.area}, ${r.city}`)}" target="_blank" rel="noopener" data-external>Petunjuk arah</a>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section class="rp-more" aria-labelledby="more-title">
           <div class="wrap">
@@ -237,13 +268,44 @@ function mountActions(root, r) {
   const last = root.querySelector('[data-note-last]');
   const openBtn = root.querySelector('[data-note-open]');
   const shareLabel = root.querySelector('[data-share-label]');
+  const visitBtn = root.querySelector('[data-visit]');
+  const visitDlg = root.querySelector('[data-visit-dialog]');
+  const visitInput = root.querySelector('[data-visit-input]');
+  const visitLine = root.querySelector('[data-visit-line]');
   const sync = () => {
     const has = Boolean(readNotes()[r.slug]);
     root.querySelector('[data-note-label]').textContent = noteLabel(has);
     openBtn.classList.toggle('is-on', has);
   };
+  const syncVisit = () => {
+    const on = visited.has(r.slug);
+    visitBtn.setAttribute('aria-pressed', String(on));
+    visitBtn.classList.toggle('is-on', on);
+    // Once marked, the button opens the date: say so to screen readers.
+    if (on) visitBtn.setAttribute('aria-haspopup', 'dialog'); else visitBtn.removeAttribute('aria-haspopup');
+    root.querySelector('[data-visit-label]').textContent = visitLabel(on);
+    visitLine.hidden = !on;
+    if (on) root.querySelector('[data-visit-date]').textContent = longDate(visited.date(r.slug));
+  };
   const counter = () => { count.textContent = `${text.value.length} / ${NOTE_MAX}`; };
   const del = root.querySelector('[data-note-del]');
+
+  // Both dialogs open and close the same way; focus returns to what opened them.
+  let opener = null;
+  const show = (d, from) => {
+    opener = from;
+    d.showModal();
+    document.documentElement.classList.add('has-dialog');
+    requestAnimationFrame(() => d.classList.add('is-open'));
+  };
+  const hide = (d) => {
+    if (!d.open) return;
+    d.classList.remove('is-open');
+    document.documentElement.classList.remove('has-dialog');
+    d.close();
+    (opener && opener.isConnected ? opener : visitBtn).focus();
+  };
+
   const open = () => {
     const prev = readNotes()[r.slug];
     text.value = prev?.text || '';
@@ -251,18 +313,23 @@ function mountActions(root, r) {
     del.hidden = !prev;
     if (prev) last.textContent = `Terakhir diubah ${sentOn(prev.at)}.`;
     counter(); sync();
-    dlg.showModal();
-    document.documentElement.classList.add('has-dialog');
-    requestAnimationFrame(() => dlg.classList.add('is-open'));
+    show(dlg, openBtn);
     text.focus();
   };
-  const close = () => {
-    if (!dlg.open) return;
-    dlg.classList.remove('is-open');
-    document.documentElement.classList.remove('has-dialog');
-    dlg.close();
-    openBtn.focus();
+  const close = () => hide(dlg);
+
+  const openVisit = (from) => {
+    visitInput.max = today();
+    visitInput.value = visited.date(r.slug) || today();
+    show(visitDlg, from);
+    visitInput.focus();
   };
+  const toggleVisit = () => {
+    if (visited.has(r.slug)) { openVisit(visitBtn); return; }
+    visited.set(r.slug);
+    announce(`${r.name} ditandai sudah dikunjungi`);
+  };
+
   const share = async () => {
     const data = { title: `${r.name} di Bakul 9`, text: r.verdict, url: location.href };
     if (navigator.share) {
@@ -280,6 +347,8 @@ function mountActions(root, r) {
 
   const onClick = (e) => {
     if (e.target.closest('[data-note-open]')) open();
+    if (e.target.closest('[data-visit]')) toggleVisit();
+    if (e.target.closest('[data-visit-edit]')) openVisit(e.target.closest('[data-visit-edit]'));
     if (e.target.closest('[data-share]')) share();
     if (e.target.closest('[data-map]')) scrollToEl(root.querySelector('#lokasi'));
   };
@@ -288,6 +357,10 @@ function mountActions(root, r) {
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg || e.target.closest('[data-note-close]')) close();
+  });
+  visitDlg.addEventListener('cancel', (e) => { e.preventDefault(); hide(visitDlg); });
+  visitDlg.addEventListener('click', (e) => {
+    if (e.target === visitDlg || e.target.closest('[data-dlg-close]')) hide(visitDlg);
   });
   root.querySelector('[data-note-form]').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -302,10 +375,26 @@ function mountActions(root, r) {
     sync(); close();
     announce('Catatan dihapus');
   });
-  sync();
+  root.querySelector('[data-visit-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!visitInput.value) return;
+    visited.set(r.slug, visitInput.value);
+    hide(visitDlg);
+    announce(`Tanggal kunjungan disimpan: ${longDate(visited.date(r.slug))}`);
+  });
+  root.querySelector('[data-visit-del]').addEventListener('click', () => {
+    visited.remove(r.slug);
+    opener = visitBtn;   // the date line it may have come from is now hidden
+    hide(visitDlg);
+    announce(`Tanda dikunjungi untuk ${r.name} dihapus`);
+  });
+  // The drawer can take the mark off too, and another tab can change it.
+  const unsub = visited.subscribe(syncVisit);
+  sync(); syncVisit();
   return () => {
+    unsub();
     root.removeEventListener('click', onClick);
-    if (dlg.open) { dlg.close(); document.documentElement.classList.remove('has-dialog'); }
+    [dlg, visitDlg].forEach((d) => { if (d.open) { d.close(); document.documentElement.classList.remove('has-dialog'); } });
   };
 }
 
