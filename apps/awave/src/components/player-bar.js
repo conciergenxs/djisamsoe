@@ -3,13 +3,15 @@ import { subscribe, toggle, play, pause, seek, skip, getState } from '../lib/pla
 import { photo, clock, channelName } from '../lib/format.js';
 import { ICON } from './ui.js';
 import { seekLine, mountSeekLine } from './seekline.js';
+import { openPlaylist } from './playlist-modal.js';
 
 /**
  * The player bar fixed above the health warning, plus the global wiring that
  * makes every [data-play] button start, pause and reflect playback.
  *
- * The bar leads with the song: its title big (linking to the full song), the
- * artist and the playlist it comes from underneath. When the song changes,
+ * The bar leads with the song: its title big, the artist and the playlist it
+ * comes from underneath. The cover and those words are one button that opens
+ * the playlist (the same modal as the channel page's). When the song changes,
  * its title tunes in like the headlines do. The seek line is the shared one
  * (seekline.js): a bar whose red part waves while the music plays.
  */
@@ -86,21 +88,17 @@ export const mountPlayer = () => {
     if (closed) { if (!s.playing) return; closed = false; }
     if (s.item.kind === 'episode') { if (shownId) hide(); return; }
     if (shownId !== s.item.id) { shownId = s.item.id; build(s); }
-    // The song on: its title big (linking to the full song), its artist and cover.
+    // The song on: its title big, its artist and cover.
     if (s.item.tracks && s.track !== lastTrack) {
       const first = lastTrack === -1;
       lastTrack = s.track;
       const tr = s.item.tracks[s.track];
-      const song = $('.pl-song', root);
-      song.textContent = tr.title;
-      song.setAttribute('aria-label', `${tr.title}, dengerin lagu penuh di Deezer`);
-      song.removeAttribute('href');
+      $('.pl-song', root).textContent = tr.title;
       $('.pl-by', root).textContent = tr.artist;
+      $('.pl-open', root).setAttribute('aria-label', `Buka playlist ${s.item.title}. Sekarang: ${tr.title}, ${tr.artist}`);
       if (!first) tuneIn($('.pl-title', root));
       if (s.playing) announce(`Sekarang: ${tr.title}, ${tr.artist}`);
     }
-    const song = $('.pl-song', root);
-    if (song && s.link && song.getAttribute('href') !== s.link) song.href = s.link;
     const th = $('.pl-th', root);
     if (s.cover && th.getAttribute('src') !== s.cover) th.src = s.cover;
     const tg = $('.pl-toggle', root);
@@ -122,11 +120,13 @@ export const mountPlayer = () => {
     lastTrack = -1;
     root.innerHTML = html`
     <section class="pl" aria-label="Pemutar A Wave">
-      <img class="pl-th" src="${photo(it.photo, 120, 120)}" alt="" width="56" height="56" />
-      <div class="pl-info">
-        <p class="pl-title"><a class="pl-song" target="_blank" rel="noopener">${it.title}</a></p>
-        <p class="pl-sub"><span class="pl-by">${channelName(it.channelId)}</span><a class="pl-from" href="/${it.channelId}${it.kind === 'playlist' ? '?tab=playlists' : ''}">${it.title}</a></p>
-      </div>
+      <button type="button" class="pl-open" aria-label="Buka playlist ${it.title}">
+        <img class="pl-th" src="${photo(it.photo, 120, 120)}" alt="" width="56" height="56" />
+        <span class="pl-info">
+          <span class="pl-title"><span class="pl-song">${it.title}</span></span>
+          <span class="pl-sub"><span class="pl-by">${channelName(it.channelId)}</span><span class="pl-from">${it.title}</span></span>
+        </span>
+      </button>
       <div class="pl-ctl">
         <button type="button" class="pl-skip" data-dir="-1" aria-label="${it.tracks ? 'Lagu sebelumnya' : 'Mundur 15 detik'}">${ICON.prev}</button>
         <button type="button" class="pl-toggle" aria-label="Putar">${ICON.play}${ICON.pause}</button>
@@ -142,6 +142,7 @@ export const mountPlayer = () => {
     </section>`;
     document.documentElement.classList.add('has-player');
     wave = mountSeekLine($('.sk', root));
+    $('.pl-open', root).addEventListener('click', (e) => openPlaylist(getState().item, e.currentTarget));
     $('.pl-toggle', root).addEventListener('click', () => toggle(getState().item.id));
     $$('.pl-skip', root).forEach((b) => b.addEventListener('click', () => skip(Number(b.dataset.dir))));
     $('.pl-range', root).addEventListener('input', (e) => seek(Number(e.target.value)));

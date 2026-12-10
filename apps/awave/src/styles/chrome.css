@@ -96,3 +96,12 @@
 @media (max-width: 374px) { :root { --inst-h: 92px; } }
 @media (max-width: 359px) { :root { --inst-h: 110px; } }
 @media (max-width: 343px) { :root { --inst-h: 128px; } }
+
+/* A Wave in the parent nav: the open page, its sticker icon, ink label. */
+/* The whole 3D logo, not a crop: as tall as the other icons, as wide as it needs. */
+.am-wave-ic, .am-nav img.am-wave-ic { flex: none; width: auto; height: 30px; max-width: none; object-fit: contain; margin-block: -3px; }
+.am-nav > a.is-active, .am-tabbar a.is-active { color: var(--red); font-weight: 700; white-space: nowrap; }
+.am-tabbar .am-wave-ic { width: auto; height: 30px; margin-block: -1px; }
+/* Six nav items on a small laptop: labels stay on one line, icons give way. */
+@media (min-width: 1025px) and (max-width: 1240px) { .am-nav { gap: 4px; } .am-nav > a, .am-nav-btn { white-space: nowrap; padding-inline: 8px; } }
+@media (max-width: 1024px) { .am-nav { gap: 0; } .am-nav > a, .am-nav-btn { white-space: nowrap; padding-inline: 7px; font-size: 15px; } .am-nav > a > img, .am-nav > a > .am-wave-ic, .am-nav-btn > img { display: none; } }

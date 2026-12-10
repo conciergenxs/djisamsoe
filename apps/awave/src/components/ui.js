@@ -1,4 +1,5 @@
 import { html } from '../lib/dom.js';
+import { mark } from './brand.js';
 import { photo, channelName, typeLabel } from '../lib/format.js';
 import { TOPICS, MOODS } from '../data/awave.js';
 
@@ -20,6 +21,12 @@ export const playBtn = (item, { cls = 'pb', label = null, track = null, text = '
   const name = label || item.title;
   return html`<button type="button" class="${cls}" data-play="${item.id}" ${track != null ? html`data-track="${track}"` : ''} aria-pressed="false" data-label="${name}" aria-label="Putar ${name}">${ICON.play}${ICON.pause}${text ? html`<span class="pb-text" data-on="Pause" data-off="${text}">${text}</span>` : ''}</button>`;
 };
+
+/** The guest star, as a tag like the facts beside it: "ft. Wregas Bhanuteja". */
+export const ftTag = (name) => (name ? html`<li class="ft" aria-label="Bintang tamu: ${name}"><span class="ft-x" aria-hidden="true">ft.</span>${name}</li>` : '');
+
+/** Over a hero's headline: the channel's wordmark (white, red A), the guest star if any, and the length, as tags. */
+export const heroMeta = (c, secs, guest) => html`<ul class="hm"><li class="hm-ch">${mark(c, 'white', 'mk')}</li>${ftTag(guest)}<li>${Math.round(secs / 60)} menit</li></ul>`;
 
 export const typeTag = (item) => html`<span class="tag${item.kind === 'episode' ? ' tag--pod' : ''}">${item.kind === 'episode' ? ICON.mic : ICON.list}${typeLabel(item)}</span>`;
 

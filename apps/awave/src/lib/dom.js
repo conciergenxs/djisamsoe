@@ -36,6 +36,15 @@ export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-mo
  * frame, which drops frames when it covers the screen or runs while the page
  * scrolls. The light version moves by opacity and transform only.
  */
+/** Touch screens where the home page's hand-offs run as scroll-driven CSS
+ *  animations (home.css), so the script leaves them alone. */
+export const scrollDriven = () => !!window.CSS?.supports?.('animation-timeline: scroll()')
+  && window.matchMedia('(pointer: coarse) and (prefers-reduced-motion: no-preference)').matches;
+/* Phones in portrait get each hero photo cut to its phone focal point at
+   full height (half the pixels to fetch and decode); the crop keeps
+   --pos-m's percentages landing on the same spot. */
+export const PHONE = '(max-width: 480px)';
+
 export const lite = () => window.matchMedia('(max-width: 860px), (pointer: coarse)').matches;
 
 /** Announce a short message to screen readers via the global live region. */

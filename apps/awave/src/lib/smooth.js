@@ -9,8 +9,8 @@
  * stay native; when one of those moves the page, the glide hands over.
  */
 
-const STEP = 0.85; // share of the native wheel distance
-const EASE = 0.12; // share of the remaining distance covered per 60 fps frame
+const STEP = 0.75; // share of the native wheel distance
+const EASE = 0.07; // share of the remaining distance covered per 60 fps frame (about 0.6 s to settle)
 
 // Is there something under the pointer that should scroll by itself?
 const ownScroller = (el, dy) => {

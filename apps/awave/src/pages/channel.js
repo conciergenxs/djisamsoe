@@ -1,17 +1,16 @@
-import { html, $, $$, prefersReducedMotion } from '../lib/dom.js';
+import { PHONE, html, $, $$, prefersReducedMotion } from '../lib/dom.js';
 import { channel, episodesOf, playlistsOf, featuredEpisode } from '../data/awave.js';
-import { photo, clock } from '../lib/format.js';
-import { playBtn } from '../components/ui.js';
+import { playBtn, heroMeta } from '../components/ui.js';
 import { podCard, mountMediaCards, vinyl, waveFilter } from '../components/media.js';
-import { subscribe } from '../lib/player.js';
+import { openPlaylist, plFacts } from '../components/playlist-modal.js';
 import { initReveal } from '../lib/motion.js';
 import * as notFound from './not-found.js';
 
 /**
  * Channel page, like a streaming service's show page:
- * - Billboard: the latest episode, its clip running silently behind it, with
- *   the channel stamp, the question it explores, Play. A back pill returns to
- *   the landing. There is no channel switcher here.
+ * - Billboard: the latest episode with the same content as the landing's
+ *   banner (picture, channel stamp, title, description, channel and length),
+ *   and Play. A back pill returns to the landing. No channel switcher here.
  * - Tabs: two big words on a tuning scale; the red needle stands over yours.
  * - Podcasts: every episode as a card, four to a row. Hovering a card plays
  *   its clip in the picture, like a preview.
@@ -22,27 +21,27 @@ import * as notFound from './not-found.js';
  */
 
 const words = (s, step, base) => s.split(' ').map((w, k) => html`${k ? ' ' : ''}<span class="w"><i style="--d:${base + k * step}">${w}</i></span>`);
-const facts = (list, cls = '') => html`<ul class="nc-tags ${cls}">${list.map((f) => html`<li>${f}</li>`)}</ul>`;
-const mins = (secs) => `${Math.round(secs / 60)} menit`;
-const art = (id, px) => `https://cdn-images.dzcdn.net/images/cover/${id}/${px}x${px}-000000-80-0-0.jpg`;
+// "Satu Meja Bareng Anton Ismael": the lead in ink, the host's name in red
+// and on one line.
+const hostTitle = (h) => {
+  const lead = h.lead.split(' ');
+  return html`${words(h.lead, 80, 0)} <span class="ch-hn">${h.name.split(' ').map((w, k) => html`${k ? ' ' : ''}<span class="w"><i style="--d:${(lead.length + k) * 80}"><em>${w}</em></i></span>`)}</span>`;
+};
+const facts = (list) => html`<ul class="nc-tags">${list.map((f) => html`<li>${f}</li>`)}</ul>`;
 
 const billboard = (c) => {
   const e = featuredEpisode(c.id);
   return html`
   <section class="chh" data-item="${e.id}" aria-labelledby="chh-title">
     <div class="chh-bg" aria-hidden="true">
-      <img src="${photo(e.photo, 2000, 1250)}" alt="" />
-      <video class="chh-v" muted loop playsinline preload="none" data-src="${e.video}"></video>
+      <picture><source media="${PHONE}" srcset="${c.banner.phone}" /><img src="${c.banner.src}" style="--pos:${c.banner.pos};--pos-m:${c.banner.posM}" alt="" fetchpriority="high" /></picture>
     </div>
     <a class="chh-back" href="/" data-back><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 6-6 6 6 6"/></svg><span>Kembali ke A Wave</span></a>
     <div class="chh-ld bn-in">
-      <p class="chh-top bn-fade" style="--d:200"><span class="bn-k"><i>A Wave</i>${c.short}</span><span class="chh-new">Episode terbaru</span></p>
-      <h1 id="chh-title" class="bn-t chh-t">${words(e.title, 55, 320)}</h1>
-      <div class="chh-more bn-fade" style="--d:600"><div>
-        ${facts([`Episode ${e.no}`, mins(e.duration)], 'chh-tags')}
-        <p class="bn-d">${e.desc}</p>
-      </div></div>
-      <div class="bn-row bn-fade" style="--d:740">${playBtn(e, { cls: 'btn btn--w', text: 'Play episode' })}</div>
+      <div class="bn-fade" style="--d:200">${heroMeta(c, e.duration, e.guest)}</div>
+      <h1 id="chh-title" class="bn-t chh-t">${words(e.head || e.title, 55, 320)}</h1>
+      <p class="bn-d bn-fade" style="--d:600">${e.desc}</p>
+      <div class="bn-row bn-fade" style="--d:740">${playBtn(e, { cls: 'btn', text: 'Play episode' })}</div>
     </div>
   </section>`;
 };
@@ -51,22 +50,10 @@ const billboard = (c) => {
 const podcasts = (c) => html`
   <section class="ch-sec" aria-labelledby="eps-title">
     <div class="sec-head">
-      <h2 id="eps-title" class="h3 ch-h rise" data-reveal>${words('Semua episode', 80, 0)}</h2>
+      <h2 id="eps-title" class="h3 ch-h rise" data-reveal>${hostTitle(c.host)}</h2>
     </div>
     <div class="eps">${episodesOf(c.id).map((e, i) => html`<div class="ep" data-video="${e.video}" style="--i:${i % 4}" data-reveal>${podCard(e)}${waveFilter(`ept-${e.id}`, 'nc-fx', 1)}</div>`)}</div>
   </section>`;
-
-const songs = (p, playable) => html`
-  <ol class="tl">${p.tracks.map((t, i) => html`
-    <li class="tl-r" data-track-row="${p.id}:${i}">
-      <span class="tl-n">${String(i + 1).padStart(2, '0')}</span>
-      <img class="tl-art" src="${art(t.art, 112)}" alt="" loading="lazy" width="48" height="48" />
-      <span class="tl-t"><b>${t.title}</b><span>${t.artist}</span></span>
-      <span class="tl-d">${clock(t.duration)}</span>
-      ${playable ? playBtn(p, { cls: 'pb pb--sm', track: i, label: `${t.title} oleh ${t.artist}` }) : ''}
-    </li>`)}</ol>`;
-
-const plFacts = (p) => [`${p.tracks.length} lagu`, mins(p.duration)];
 
 const plCard = (p, i) => html`
   <article class="plc" data-pl="${p.id}" style="--i:${i % 4}" data-reveal>
@@ -78,23 +65,6 @@ const plCard = (p, i) => html`
     ${waveFilter(`ept-${p.id}`, 'nc-fx', 1)}
   </article>`;
 
-/* The playlist, opened: cover and facts on the left, the songs on the right. */
-const plModal = (p) => html`
-  <dialog class="plm" aria-labelledby="plm-t">
-    <div class="plm-bg" aria-hidden="true"><img src="${photo(p.photo, 900, 900)}" alt="" /></div>
-    <button class="plm-x" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="plm-in">
-      <div class="plm-side">
-        ${vinyl(p)}
-        ${facts(plFacts(p), 'plm-tags')}
-        <h2 id="plm-t" class="plm-t">${p.title}</h2>
-        <p class="plm-o">${p.occasion}</p>
-        ${playBtn(p, { cls: 'btn btn--w', text: 'Play playlist' })}
-      </div>
-      <div class="plm-list">${songs(p, true)}</div>
-    </div>
-  </dialog>`;
-
 const playlists = (c) => html`
   <section class="ch-sec" aria-labelledby="pls-title">
     <div class="sec-head">
@@ -103,36 +73,9 @@ const playlists = (c) => html`
     <div class="plcs">${playlistsOf(c.id).map(plCard)}</div>
   </section>`;
 
+const TABS = ['podcasts', 'playlists'];
+const tabOf = (query) => (TABS.includes(query.get('tab')) ? query.get('tab') : 'podcasts');
 const panel = (c, tab) => (tab === 'playlists' ? playlists(c) : podcasts(c));
-
-/* Opening a playlist card: a modal dialog, closed by its button, Esc or a
-   click outside. The page underneath stays put while it's open. */
-const openPlaylist = (root, c, id, opener) => {
-  const p = playlistsOf(c.id).find((x) => x.id === id);
-  if (!p) return null;
-  const tmp = document.createElement('div');
-  tmp.innerHTML = plModal(p).toString();
-  const dlg = tmp.firstElementChild;
-  root.append(dlg);
-  document.documentElement.classList.add('has-modal');
-  dlg.showModal();
-  document.dispatchEvent(new CustomEvent('awave:sync'));
-  let done = false;
-  const close = () => {
-    if (done) return;
-    done = true;
-    dlg.classList.add('is-closing');
-    setTimeout(() => {
-      dlg.close();
-      dlg.remove();
-      document.documentElement.classList.remove('has-modal');
-      opener?.focus({ preventScroll: true });
-    }, prefersReducedMotion() ? 0 : 240);
-  };
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.plm-x')) close(); });
-  return close;
-};
 
 const tabs = (c, tab) => html`
   <div class="ctabs-bar">
@@ -143,41 +86,6 @@ const tabs = (c, tab) => html`
         <a class="ctab${tab === k ? ' is-on' : ''}" href="/${c.id}?tab=${k}" ${tab === k ? html`aria-current="page"` : ''}>${l}</a>`)}
     </nav>
   </div>`;
-
-/* Billboard clip: runs only while the billboard is on screen. */
-const mountBillboard = (root) => {
-  const v = $('.chh-v', root);
-  if (!v || prefersReducedMotion()) return () => {};
-  const hero = $('.chh', root);
-  let started = false;
-  const io = new IntersectionObserver(([en]) => {
-    if (en.isIntersecting) {
-      if (!started) { started = true; v.src = v.dataset.src; v.addEventListener('playing', () => hero.classList.add('has-clip'), { once: true }); }
-      v.play().catch(() => {});
-    } else v.pause();
-  }, { threshold: 0.2 });
-  io.observe(hero);
-  // Like a streaming billboard: once the clip has run a while, the words step
-  // back for it. Pointing at or tabbing into the words brings them back.
-  const lead = $('.chh-ld', hero);
-  let t = 0; let held = false;
-  const title = $('.chh-t', hero);
-  const settle = (on) => {
-    // The stamp follows the shrinking title down, so no gap opens between them.
-    if (on) hero.style.setProperty('--lift', `${Math.round(title.offsetHeight * 0.32)}px`);
-    hero.classList.toggle('is-settled', on);
-  };
-  const wait = () => { clearTimeout(t); if (!held && !v.paused) t = setTimeout(() => settle(true), 4500); };
-  const hold = () => { held = true; clearTimeout(t); settle(false); };
-  const release = () => { held = false; wait(); };
-  v.addEventListener('playing', wait);
-  v.addEventListener('pause', () => { clearTimeout(t); settle(false); });
-  lead.addEventListener('pointerenter', hold); lead.addEventListener('pointerleave', release);
-  lead.addEventListener('focusin', hold); lead.addEventListener('focusout', release);
-  // The clip rests while the episode itself plays in the video player.
-  const stop = subscribe((s) => { if (s.playing && s.item?.kind === 'episode') v.pause(); });
-  return () => { io.disconnect(); stop(); clearTimeout(t); v.pause(); v.removeAttribute('src'); };
-};
 
 /* Episode cards: hovering a card plays its clip in the picture, like a preview. */
 const mountPreviews = (root) => {
@@ -331,7 +239,7 @@ const mountCardWave = (root) => {
 export const render = (ctx) => {
   const c = channel(ctx.params.channel);
   if (!c) return notFound.render(ctx);
-  const tab = ctx.query.get('tab') === 'playlists' ? 'playlists' : 'podcasts';
+  const tab = tabOf(ctx.query);
   return {
     title: c.name,
     html: html`
@@ -348,19 +256,12 @@ export const render = (ctx) => {
         stops = [initReveal(root), mountMediaCards(root), mountPreviews(root), mountCardWave(root)];
       };
       wire();
-      const stopBill = mountBillboard(root);
       const stopHand = mountHandoff(root);
       placeInk(root);
       requestAnimationFrame(() => $('.ctabs', root)?.classList.add('is-ready'));
       const onResize = () => placeInk(root);
       addEventListener('resize', onResize);
       document.fonts?.ready.then(() => placeInk(root));
-      // A song row plays its song wherever it is clicked.
-      const onRow = (e) => {
-        const r = e.target.closest('.tl-r');
-        if (r && !e.target.closest('a, button')) $('.pb', r)?.click();
-      };
-      root.addEventListener('click', onRow);
       // A playlist card opens its playlist; its play button still just plays.
       // Capture phase, so the cover's own click (play) never fires.
       let closeModal = null;
@@ -368,13 +269,13 @@ export const render = (ctx) => {
         const card = e.target.closest('.plc');
         if (!card || (e.target.closest('a, button') && !e.target.closest('.plc-open'))) return;
         e.stopPropagation();
-        closeModal = openPlaylist(root, c, card.dataset.pl, $('.plc-open', card));
+        closeModal = openPlaylist(playlistsOf(c.id).find((x) => x.id === card.dataset.pl), $('.plc-open', card));
       };
       root.addEventListener('click', onCard, true);
       return {
-        cleanup: () => { stops.forEach((f) => f()); stopBill(); stopHand(); removeEventListener('resize', onResize); root.removeEventListener('click', onRow); root.removeEventListener('click', onCard, true); closeModal?.(); },
+        cleanup: () => { stops.forEach((f) => f()); stopHand(); removeEventListener('resize', onResize); root.removeEventListener('click', onCard, true); closeModal?.(true); },
         update(next) {
-          const t = next.query.get('tab') === 'playlists' ? 'playlists' : 'podcasts';
+          const t = tabOf(next.query);
           // Move the red block first, then swap the panel.
           const nav = $('.ctabs', root);
           nav.dataset.on = t;

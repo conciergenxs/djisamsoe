@@ -1,9 +1,9 @@
-import { html, $, $$ } from '../lib/dom.js';
+import { html, $, $$, scrollDriven } from '../lib/dom.js';
 import { CHANNELS, NEW_PODCASTS, NEW_PLAYLISTS } from '../data/awave.js';
-import { photo } from '../lib/format.js';
 import { newList, mountNewList } from '../components/media.js';
 import { banner, mountBanner, RULER_LO, RULER_HI, RULER_PX } from '../components/banner.js';
 import { initReveal } from '../lib/motion.js';
+import { mark, awaveIcon } from '../components/brand.js';
 
 const TILT = [-1.4, 1.1, -0.7];
 
@@ -15,11 +15,11 @@ const TILT = [-1.4, 1.1, -0.7];
 const card = (c, i) => html`
   <article class="cd" style="--tilt:${TILT[i]}deg;--i:${i}" data-channel="${c.id}">
     <div class="cd-hd">
-      <h3 class="cd-name"><a href="/${c.id}"><span>A Wave</span> ${c.short}</a></h3>
+      <h3 class="cd-name"><a href="/${c.id}">${mark(c)}</a></h3>
       <span class="btn">Masuk channel</span>
     </div>
     <div class="cd-scr">
-      <img src="${photo(c.photo, 1600, 900)}" alt="" loading="lazy" />
+      <img src="${c.card.src}" srcset="${c.card.small} 1280w, ${c.card.src} 1920w" sizes="(max-width: 860px) 420px, 60vw" style="object-position:${c.card.pos}" alt="" loading="lazy" />
       <p class="cd-cap">${c.desc}</p>
     </div>
   </article>`;
@@ -56,6 +56,7 @@ const handToList = (root) => {
   const stampEl = $('.nl-r .nc-ch', root);
   const freq = CHANNELS.find((c) => c.id === NEW[0]?.channelId)?.freq ?? (RULER_LO + RULER_HI) / 2;
   if (!paper || !sheet || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const css = scrollDriven();
   let raf = 0; let last = -1;
   const step = () => {
     raf = 0;
@@ -67,12 +68,15 @@ const handToList = (root) => {
     const e = c * c * (3 - 2 * c);
     if (Math.abs(e - last) < 0.001) return;
     last = e;
-    sheet.style.setProperty('--pin', e.toFixed(3));
-    stack?.style.setProperty('--sink', e.toFixed(3));
+    // Touch screens: the sheet and the cards run as scroll-driven animations (home.css).
+    if (!css) {
+      sheet.style.setProperty('--pin', e.toFixed(3));
+      stack?.style.setProperty('--sink', e.toFixed(3));
+    }
     if (rulerIn && needle) {
       const r = stampEl?.getBoundingClientRect();
       const nx = r && r.width ? r.left + r.width / 2 : innerWidth / 2;
-      needle.style.left = `${nx.toFixed(1)}px`;
+      needle.style.transform = `translateX(${nx.toFixed(1)}px)`;
       rulerIn.style.transform = `translateX(${(nx - (freq - RULER_LO) * RULER_PX - (1 - e) * 520).toFixed(1)}px)`;
     }
   };
@@ -101,7 +105,7 @@ export const render = (ctx) => {
     <div class="paper">
       <div class="nw-sheet" aria-hidden="true">${ruler('nw-ruler')}</div>
       <section class="nw" aria-labelledby="nw-title">
-        <h2 id="nw-title" class="h2 nw-t rise" data-reveal><span class="w"><i style="--d:0">New</i></span> <span class="w"><i style="--d:80">on</i></span> <span class="w"><i style="--d:160"><em>A Wave</em></i></span></h2>
+        <h2 id="nw-title" class="h2 nw-t rise" data-reveal><span class="w"><i style="--d:0">New</i></span> <span class="w"><i style="--d:80">on</i></span> ${awaveIcon('nw-logo', 'A Wave')}</h2>
         ${newList(NEW)}
       </section>
     </div>`,

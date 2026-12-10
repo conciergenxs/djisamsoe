@@ -1,8 +1,9 @@
 import { html, $, prefersReducedMotion, lite, announce } from '../lib/dom.js';
 import { subscribe, play, pause, toggle, seek, skip, getState } from '../lib/player.js';
 import { seekLine, mountSeekLine } from './seekline.js';
-import { photo, clock } from '../lib/format.js';
+import { photo, clock, day } from '../lib/format.js';
 import { CHANNELS, findItem } from '../data/awave.js';
+import { heroStamp } from './brand.js';
 import { ICON } from './ui.js';
 
 /**
@@ -36,8 +37,8 @@ const view = (e) => {
     <svg class="wt-fx" width="0" height="0" aria-hidden="true" focusable="false"><filter id="wt-lock" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0016 0.026" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
     <canvas class="wt-amb" width="48" height="27" aria-hidden="true"></canvas>
     <div class="wt-top wt-ui">
-      <p class="bn-k"><i>A Wave</i>${c.short}</p>
-      <span class="wt-no">Episode ${String(e.no).padStart(2, '0')}</span>
+      ${heroStamp(c)}
+      <time class="wt-no" datetime="${e.released}">${day(e.released)}</time>
       <button type="button" class="wt-x" aria-label="Tutup video">${X}</button>
     </div>
     <div class="wt-stage">
@@ -49,7 +50,9 @@ const view = (e) => {
     </div>
     <div class="wt-foot wt-ui">
       <div class="wt-info">
-        <h2 id="wt-title" class="wt-t">${words(e.title, 50, 380)}</h2>
+        <div class="wt-head">
+          <h2 id="wt-title" class="wt-t">${words(e.title, 50, 380)}</h2>
+        </div>
         <p class="wt-d">${e.desc}</p>
       </div>
       <div class="wt-bar">

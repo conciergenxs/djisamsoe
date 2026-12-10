@@ -7,7 +7,7 @@
    while the channels section (pulled up by the same amount) slides over it. */
 .bn-pin { height: calc(var(--bnh) * 2); }
 .bn {
-  --sel: 96px; --t: clamp(60px, min(7.8vw, 13svh), 116px);
+  --sel: 96px; --t: clamp(40px, min(4.2vw, 7.5svh), 64px);
   position: sticky; top: var(--hdr); overflow: hidden; isolation: isolate; color: #fff; background: var(--ink);
   height: var(--bnh);
 }
@@ -15,7 +15,7 @@
 .bn-ld { translate: 0 calc(var(--out, 0) * -110px); opacity: calc(1 - var(--out, 0) * 2.4); }
 .bn-fx { position: absolute; }
 .bn-bg { position: absolute; inset: -28px; z-index: -1; transform: translate3d(var(--px, 0px), var(--py, 0px), 0); transition: transform 1s cubic-bezier(.2, .8, .1, 1); }
-.bn-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; opacity: 0; transform: scale(1.03); }
+.bn-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 60% 40%); opacity: 0; transform: scale(1.03); }
 .bn-bg img.on { opacity: 1; }
 .bn-grain { position: absolute; inset: -50%; z-index: -1; opacity: .07; pointer-events: none; mix-blend-mode: overlay; background-size: 180px; animation: grain .5s steps(4) infinite; }
 @keyframes grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, 3%); } 100% { transform: translate(3%, 1%); } }
@@ -29,15 +29,34 @@
 .bn-area.is-drag { cursor: grabbing; }
 
 /* Episode text: each word rises out of its own mask. */
-.bn-ld { position: absolute; z-index: 3; left: var(--gut); bottom: calc(var(--sel) + clamp(56px, 9svh, 88px)); width: min(1120px, 72vw); }
+.bn-ld { position: absolute; z-index: 3; left: var(--gut); bottom: calc(var(--sel) + clamp(56px, 9svh, 88px)); width: min(820px, 56vw); }
 .bn-out { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+/* The stamp: the channel's wordmark on a white label of height --h, made
+   like the A-Wave sticker: one piece of glossy white with rounded, puffed
+   edges (light on top, shade toward the bottom edge), a soft shadow on the
+   picture, and the letters pressed up out of it. */
 .bn-k {
-  display: inline-flex; align-items: center; gap: 10px; padding-right: 12px; border-radius: 8px; overflow: hidden;
-  background: #fff; color: var(--ink); font: 700 clamp(18px, 1.6vw, 22px)/1 var(--osw); text-transform: uppercase; letter-spacing: .02em;
+  --h: clamp(30px, 2.4vw, 36px); display: inline-flex; align-items: center; height: var(--h); padding: 0 12px; border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fff 0%, #fff 55%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #fbfaf9, #e6e2de);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, .95),
+    inset 0 -3px 5px rgba(60, 50, 45, .22),
+    inset 0 0 0 1px rgba(60, 50, 45, .06),
+    0 2px 3px rgba(14, 13, 12, .3),
+    0 8px 16px -4px rgba(14, 13, 12, .55);
 }
-.bn-k i { padding: 8px 10px 7px; font-style: normal; background: var(--red); color: #fff; }
+.bn-k .mk { display: block; width: auto; height: calc(var(--h) * .5); max-width: none; filter: drop-shadow(0 1px .5px rgba(14, 13, 12, .4)); }
 .bn-t { margin: 26px 0 24px; font: 700 var(--t)/.86 var(--osw); text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
 .bn-d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: 560px; font-size: 17px; line-height: 1.5; color: rgba(255, 255, 255, .85); }
+/* Over the title: the channel's wordmark and the length, as white
+   outlined tags with slightly rounded corners. */
+.hm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* The tags sit on whatever the photo has there (often bright red): a smoky
+   fill under each keeps the words and the channel's red letter readable. */
+.hm li { display: inline-flex; align-items: center; height: 30px; padding: 1px 10px 0; border: 1.5px solid rgba(255, 255, 255, .7); border-radius: 6px; background: rgba(14, 13, 12, .5); box-shadow: 0 4px 14px -6px rgba(14, 13, 12, .6); font: 600 15px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+.hm-ch .mk { display: block; width: auto; height: 15px; max-width: none; margin-top: -1px; }
 .bn-row { display: flex; gap: 12px; margin-top: 38px; }
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .04em; margin-bottom: -.04em; }
 .w > i { display: inline-block; font-style: normal; }
@@ -74,8 +93,10 @@
 .bn-chip .th circle { fill: none; stroke-width: 2.5; }
 .bn-chip .th .bgc { stroke: rgba(255, 255, 255, .18); }
 .bn-chip .th .pc { stroke: #fff; stroke-dasharray: 113.1; stroke-dashoffset: calc(113.1 * (1 - var(--p, 0))); stroke-linecap: round; }
-.bn-chip b { font: 600 15px/1 var(--osw); text-transform: uppercase; letter-spacing: .02em; }
+.bn-chip b { display: block; }
+.bn-chip .mk { display: block; width: auto; height: 14px; max-width: none; }
 .bn-chip[aria-pressed='true'] { background: var(--red); box-shadow: 0 8px 24px rgba(237, 28, 36, .35); }
+.bn-chip[aria-pressed='true'] .mk { filter: brightness(0) invert(1); }   /* on red, the red A goes white too */
 .bn-chip[aria-pressed='true'] .bgc { stroke: rgba(255, 255, 255, .35); }
 
 @media (max-width: 860px) {
@@ -87,8 +108,15 @@
   /* The banner is exactly the screen between the header and the tab bar
      (a lower floor than desktop), so the chips never sit under the bar. */
   :root { --bnh: max(380px, calc(100svh - var(--hdr) - var(--phw) - var(--tabbar) - var(--player))); }
-  .bn { --sel: 108px; --t: 52px; --dock: 22px; --inst-h: 74px; --gap-ins: 28px; }   /* --inst-h: the install tab's height (its copy wraps to more lines on narrow phones) */
-  .bn-shade { background: linear-gradient(0deg, rgba(14, 13, 12, .94) 14%, rgba(14, 13, 12, .4) 52%, rgba(14, 13, 12, 0) 78%); }
+  .bn { --sel: 108px; --t: 38px; --dock: 22px; --inst-h: 74px; --gap-ins: 28px; }   /* --inst-h: the install tab's height (its copy wraps to more lines on narrow phones) */
+  /* The words fill the middle of a phone's banner, over the busiest part
+     of the photo: the shade rises behind all of them (to the tags), and a
+     vignette darkens the edges so the faces in the middle carry it. */
+  .bn-shade {
+    background:
+      radial-gradient(130% 75% at 50% 28%, rgba(14, 13, 12, 0) 45%, rgba(14, 13, 12, .55) 100%),
+      linear-gradient(0deg, rgba(14, 13, 12, .94) 14%, rgba(14, 13, 12, .72) 40%, rgba(14, 13, 12, .38) 60%, rgba(14, 13, 12, 0) 80%);
+  }
   .bn-ld { right: var(--gut); width: auto; bottom: calc(var(--sel) + var(--dock) + var(--inst-h) + var(--gap-ins)); }
   body:has(.bn-pin) .am-install { bottom: calc(var(--phw) + var(--tabbar) + var(--player) + 108px + 22px); }   /* = --sel + --dock */
 }
@@ -98,7 +126,7 @@
 /* Short phones (SE-size and smaller): the same order, packed tighter, the
    description to one line, so the kicker stays well clear of the header. */
 @media (max-width: 860px) and (max-height: 700px) {
-  .bn { --t: 42px; --dock: 14px; --gap-ins: 16px; }
+  .bn { --t: 34px; --dock: 14px; --gap-ins: 16px; }
   .bn .bn-t { margin: 10px 0; }
   .bn .bn-d { -webkit-line-clamp: 1; line-clamp: 1; }
   .bn .bn-row { margin-top: 16px; }
@@ -126,10 +154,13 @@
   .bn-row .btn { padding: 0 8px; font-size: 12px; white-space: nowrap; }
 }
 @media (max-width: 860px) {
-  .bn-k { font-size: 16px; gap: 8px; padding-right: 9px; }
-  .bn-k i { padding: 6px 8px 5px; }
+  .bn-bg img { object-position: var(--pos-m, var(--pos)); }
+  .bn-k { --h: 28px; padding: 0 10px; border-radius: 8px; }
   .bn-t { margin: 16px 0 16px; }
   .bn-d { font-size: 15px; }
+  .hm { gap: 6px; }
+  .hm li { height: 26px; padding: 1px 8px 0; font-size: 13px; }
+  .hm-ch .mk { height: 13px; }
   .bn-row { margin-top: 26px; gap: 10px; }
   .bn-row .btn { flex: 1; justify-content: center; min-height: 44px; padding: 0 12px; font-size: 13px; }
   .bn-scale { left: var(--gut); right: var(--gut); }
@@ -139,12 +170,16 @@
   .bn-chip[data-i='0'] { left: 0 !important; }
   .bn-chip[data-i='1'] { left: 34.25% !important; }
   .bn-chip[data-i='2'] { left: 68.5% !important; }
-  .bn-chip .th { width: 34px; height: 34px; }
-  .bn-chip .th img { width: 26px; height: 26px; }
-  .bn-chip b { font-size: 13px; }
-  /* Full name on two lines: A Wave small above the channel. */
-  .bn-chip b { display: flex; flex-direction: column; gap: 3px; line-height: 1; }
-  .bn-chip b span { font-size: 10px; opacity: .75; }
+  /* A third of the width: the wordmark takes the pill whole, at one
+     height for all three, and the countdown runs along its foot. */
+  .bn-chip { justify-content: center; padding: 0 8px; }
+  .bn-chip .th { display: none; }
+  .bn-chip b { min-width: 0; }
+  .bn-chip .mk { height: auto; max-height: 12px; max-width: 100%; }
+  .bn-chip::after {
+    content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 1px;
+    background: #fff; transform: scaleX(var(--p, 0)); transform-origin: left;
+  }
 
 }
 
@@ -188,7 +223,7 @@
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .2) 0 1px, transparent 1px 8px) 0 0 / 100% 4px no-repeat;
 }
 .chs-ruler-in span { position: absolute; top: 12px; translate: -50% 0; font: 500 10px var(--osw); letter-spacing: .06em; color: rgba(255, 255, 255, .38); }
-.chs-needle { position: absolute; top: 0; width: 2px; height: 15px; margin-left: -1px; background: var(--red); box-shadow: 0 0 14px rgba(237, 28, 36, .9); }
+.chs-needle { position: absolute; top: 0; left: 0; will-change: transform; width: 2px; height: 15px; margin-left: -1px; background: var(--red); box-shadow: 0 0 14px rgba(237, 28, 36, .9); }
 .chs-needle::before { content: ''; position: absolute; left: -3px; top: -1px; border: 4px solid transparent; border-top-color: var(--red); }
 
 /* The first channel card arrives after the sheet: it trails behind, tilted
@@ -224,8 +259,9 @@
 /* Channel card: white, name on top, the photo with the channel's line filling the rest. */
 .cd { display: flex; flex-direction: column; height: clamp(480px, 66vh, 640px); padding: 22px 22px 22px; background: #fff; color: var(--ink); }
 .cd-hd { display: flex; align-items: center; gap: 24px; padding: 2px 6px 18px; }
-.cd-name { min-width: 0; font: 700 clamp(44px, 4.6vw, 72px)/.9 var(--osw); text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
-.cd-name span { color: var(--red); }
+.cd-name { min-width: 0; }
+.cd-name a { display: block; }
+.cd-name .mk { display: block; width: auto; height: clamp(40px, 4.2vw, 60px); max-width: 100%; object-fit: contain; object-position: left center; }
 .cd-hd .btn { flex: none; margin-left: auto; }
 .cd-scr { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: var(--ink-2); color: #fff; }
 .cd-scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
@@ -293,6 +329,12 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
    One grid for every row: number, title, then kind and channel in a column
    of their own, so every row lines up. */
 .nw-t { margin-bottom: 12px; color: var(--ink); }
+/* "A Wave" is the 3D logo: a sticker slapped on after the words rise. */
+/* The words and the logo sit on one row, the logo centred on the capitals. */
+.nw-t { display: flex; flex-wrap: wrap; align-items: center; column-gap: .22em; }
+.nw-logo { display: block; width: auto; height: 1.5em; max-width: none; margin: -.25em 0; }
+.rise .nw-logo { opacity: 0; transform: scale(.55) rotate(-10deg); transition: opacity .3s .3s, transform .7s cubic-bezier(.3, 1.6, .5, 1) .3s; }
+.rise.is-in .nw-logo, html:not(.js) .rise .nw-logo { opacity: 1; transform: none; }
 .nl { position: relative; list-style: none; }
 .nl-r {
   position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) 288px 44px; align-items: center; column-gap: clamp(16px, 2vw, 32px);
@@ -349,8 +391,8 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
 /* Under the pointer, and while playing. */
 /* The other rows fade by their contents, not the row itself: a faded row
    would isolate the hot title's blend and flash it white. */
-.nl-n, .nl-t, .nl-m { transition: opacity .35s; }
-.nl.is-hot .nl-r:not(.is-hot) :is(.nl-n, .nl-t, .nl-m, .nl-go) { opacity: .22; }
+.nl-n, .nl-t, .nl-gst, .nl-m { transition: opacity .35s; }
+.nl.is-hot .nl-r:not(.is-hot) :is(.nl-n, .nl-t, .nl-gst, .nl-m, .nl-go) { opacity: .22; }
 
 /* Rules: hairlines between rows, none above the first or under the last;
    the hot row is framed by an ink rule on both sides.
@@ -365,9 +407,9 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
 /* Entrance (see mountNewList): rows come in one after another. Rule drawn
    from the left, the title rises, then the tags and the arrow. */
 .nl.is-pre .nl-r::after { scale: 0 1; transform-origin: 0 0; }
-.nl.is-pre :is(.nl-n, .nl-t, .nl-m, .nl-go) { opacity: 0; translate: 0 26px; }
+.nl.is-pre :is(.nl-n, .nl-t, .nl-gst, .nl-m, .nl-go) { opacity: 0; translate: 0 26px; }
 .nl.is-pre.is-in .nl-r::after { scale: 1 1; transition: scale 1s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms); }
-.nl.is-pre.is-in :is(.nl-n, .nl-t, .nl-m, .nl-go) {
+.nl.is-pre.is-in :is(.nl-n, .nl-t, .nl-gst, .nl-m, .nl-go) {
   opacity: 1; translate: 0 0;
   transition: opacity .7s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + var(--o, 0ms)), translate .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + var(--o, 0ms));
 }
@@ -385,9 +427,17 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
   position: absolute; z-index: -1; left: 0; top: 0; width: clamp(300px, 28vw, 420px); aspect-ratio: 16 / 9; pointer-events: none;
   translate: -50% -50%; opacity: 0; scale: .5; transition: opacity .25s, scale .5s cubic-bezier(.2, .7, .2, 1), width .4s, aspect-ratio .4s;
 }
-.nl-fl[data-kind="pl"] { width: clamp(240px, 21vw, 320px); aspect-ratio: 1; }
+.nl-fl[data-kind="pl"] { width: clamp(300px, 26vw, 400px); aspect-ratio: 5 / 4; }
 .nl-fl.is-on { opacity: 1; scale: 1; }
-.nl-fl-in { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+.nl-fl-in { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: var(--ink); transition: right .4s; }
+/* A playlist: the sleeve takes the left square, its vinyl slides out on the right. */
+.nl-fl[data-kind="pl"] .nl-fl-in { right: 20%; }
+.nl-fl-disc {
+  position: absolute; top: 3%; right: 0; height: 94%; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 14px 26px -12px rgba(14, 13, 12, .7); opacity: 0; translate: -30% 0; transition: opacity .25s, translate .6s cubic-bezier(.2, .7, .2, 1);
+}
+.nl-fl[data-kind="pl"] .nl-fl-disc { opacity: 1; translate: 8% 0; }
+.nl-fl-disc .nc-groove { animation-play-state: running; }
 .nl-fl img { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; object-fit: cover; opacity: 0; transition: opacity .3s; filter: url(#nl-wave); }
 .nl-fl img.on { opacity: 1; }
 .nl-fx { position: absolute; width: 0; height: 0; }
@@ -421,7 +471,8 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
   .cd .btn { min-height: 44px; padding: 0 18px; font-size: 13px; }
   .cd { height: auto; padding: 18px 14px 14px; }
   .cd-hd { flex-wrap: wrap; gap: 14px; padding: 2px 4px 16px; }
-  .cd-name { flex-basis: 100%; font-size: min(10.5vw, 44px); }
+  .cd-name { flex-basis: 100%; }
+  .cd-name .mk { height: min(9vw, 40px); }
   .cd-hd .btn { margin: 0; }
   .cd-scr { flex: none; height: 260px; }
   .cd-cap { left: 16px; right: 16px; bottom: 14px; font-size: 21px; }
@@ -435,8 +486,64 @@ a.row-ch:hover { color: var(--red); text-decoration: underline; text-underline-o
   .row .pb { grid-column: 3; grid-row: 1 / span 3; width: 46px; height: 46px; }
 }
 
-/* Touch devices: the grain holds still (a blended layer twice the screen,
-   moving four times a second, costs every frame there). */
+/* Touch devices: the grain holds still, and isn't a blended layer of its
+   own (overlay makes the GPU copy everything under it on every frame the
+   banner moves): it's a tile of light and dark specks (banner.js, --grain)
+   painted with the shade, which looks the same and costs nothing extra. */
 @media (max-width: 860px), (pointer: coarse) {
-  .bn-grain { inset: 0; animation: none; }
+  .bn-grain { display: none; }
+  .bn-shade::after { content: ''; position: absolute; inset: 0; background: var(--grain, none) 0 0 / 180px; }
 }
+
+/* ---------- Touch screens: the hand-offs ride the scroll itself ----------
+   A finger scrolls the page on the compositor, so anything a script moves
+   in step with it lands a frame late and shakes. Where the browser can,
+   the hand-offs above are scroll-driven animations instead, which move
+   with the page exactly. Same shapes as the script's: the banner sinks and
+   the channels' sheet levels out over one banner height of scroll, the
+   first card comes in over the last 65% of it, the paper's sheet levels
+   out and the cards sink while the paper rises two thirds of the screen.
+   cubic-bezier(.3333, 0, .6667, 1) is the script's smoothstep, exactly.
+   (The script still tunes the rulers and dims the photo.) */
+@supports (animation-timeline: scroll()) {
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .chs { view-timeline: --chs block; }
+    .chs + .paper { view-timeline: --nw block; }
+    :root { --chs-tilt: -5deg; --nw-tilt: 5deg; }
+    .bn, .bn::before, .bn::after, .bn-ld, .chs-sheet, .chs-head, .chs .cd:first-child, .chs-stack .cd, .nw-sheet { animation: linear both; animation-timeline: scroll(root); animation-range: 0 var(--bnh); }
+    .bn { animation-name: aw-bn-out; }
+    .bn::after { animation-name: aw-bn-dim; }
+    /* The banner's corners round off as it sinks. A rounding border-radius
+       can't run on the compositor (it would repaint the banner on every
+       frame and pull its scale back onto the main thread), so the corners
+       are ink-coloured quarter-circle cut-outs fading in over the page's
+       ink instead. */
+    .bn::before {
+      content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; animation-name: aw-bn-corners;
+      background:
+        radial-gradient(circle at 100% 100%, transparent 27.5px, var(--ink) 28px) 0 0 / 28px 28px no-repeat,
+        radial-gradient(circle at 0 100%, transparent 27.5px, var(--ink) 28px) 100% 0 / 28px 28px no-repeat,
+        radial-gradient(circle at 100% 0, transparent 27.5px, var(--ink) 28px) 0 100% / 28px 28px no-repeat,
+        radial-gradient(circle at 0 0, transparent 27.5px, var(--ink) 28px) 100% 100% / 28px 28px no-repeat;
+    }
+    .bn-ld { animation-name: aw-bn-lift; }
+    .chs-sheet, .chs-head { animation-name: aw-level; }
+    .chs-stack .cd { animation-name: aw-sink; animation-timing-function: cubic-bezier(.3333, 0, .6667, 1); animation-timeline: --chs; animation-range: entry-crossing calc(100% - var(--lap)) entry-crossing calc(100% - var(--lap) + .67 * 100dvh); }
+    .chs .cd:first-child {
+      animation-name: aw-card-in, aw-sink; animation-timing-function: cubic-bezier(.3333, 0, .6667, 1);
+      animation-timeline: scroll(root), --chs; animation-range: calc(.35 * var(--bnh)) var(--bnh), entry-crossing calc(100% - var(--lap)) entry-crossing calc(100% - var(--lap) + .67 * 100dvh);
+    }
+    .nw-sheet { animation-name: aw-level-nw; animation-timing-function: cubic-bezier(.3333, 0, .6667, 1); animation-timeline: --nw; animation-range: cover 0% cover calc(.67 * 100dvh); }
+  }
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (max-width: 860px) {
+    :root { --chs-tilt: -8deg; --nw-tilt: 8deg; }
+  }
+}
+@keyframes aw-bn-out { from { scale: 1; } to { scale: .9; } }
+@keyframes aw-bn-corners { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aw-bn-dim { from { opacity: 0; } to { opacity: .75; } }
+@keyframes aw-bn-lift { from { translate: 0 0; opacity: 1; } 41.67% { opacity: 0; } to { translate: 0 -110px; opacity: 0; } }
+@keyframes aw-level { from { rotate: var(--chs-tilt); } to { rotate: 0deg; } }
+@keyframes aw-level-nw { from { rotate: var(--nw-tilt); } to { rotate: 0deg; } }
+@keyframes aw-card-in { from { translate: 0 64vh; transform: rotate(8deg); } to { translate: 0 0; transform: rotate(0deg); } }
+@keyframes aw-sink { from { scale: 1; } to { scale: .92; } }

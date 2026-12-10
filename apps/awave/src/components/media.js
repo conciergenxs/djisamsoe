@@ -1,8 +1,9 @@
 import { html, $, $$, lite } from '../lib/dom.js';
 import { CHANNELS, TOPICS, findItem } from '../data/awave.js';
 import { photo, day } from '../lib/format.js';
-import { playBtn } from './ui.js';
+import { playBtn, ftTag } from './ui.js';
 import { subscribe } from '../lib/player.js';
+import { mark } from './brand.js';
 
 /**
  * Podcasts and playlists, as cards (the /podcast and /playlist pages) and as
@@ -18,7 +19,7 @@ const BPM = { energi: 128, naik: 112, fokus: 96, santai: 84 };
 const channel = (id) => CHANNELS.find((c) => c.id === id);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const stamp = (item) => html`<a class="nc-ch" href="/${item.channelId}${item.kind === 'episode' ? '' : '?tab=playlists'}"><i>A Wave</i>${channel(item.channelId)?.short || ''}</a>`;
+const stamp = (item) => html`<a class="nc-ch" href="/${item.channelId}${item.kind === 'episode' ? '' : '?tab=playlists'}">${mark(channel(item.channelId))}</a>`;
 
 /** An SVG displacement filter: horizontal bands of noise that bend the picture. */
 export const waveFilter = (id, cls = 'nc-fx', oct = 2) => html`<svg class="${cls}" aria-hidden="true" focusable="false"><filter id="${id}" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.0016 0.026" numOctaves="${oct}" seed="${id.length}"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
@@ -39,9 +40,9 @@ const card = (item, facts) => {
       ${waveFilter(`rp-${item.id}`)}
     </div>`}
     <div class="nc-body">
-      <p class="nc-meta"><time datetime="${item.released}">${day(item.released)}</time></p>
+      ${pod ? '' : html`<p class="nc-meta"><time datetime="${item.released}">${day(item.released)}</time></p>`}
       <h4 class="nc-t">${item.title}</h4>
-      <ul class="nc-tags">${facts.map((f) => html`<li>${f}</li>`)}</ul>
+      <ul class="nc-tags">${pod ? ftTag(item.guest) : ''}${facts.map((f) => html`<li>${f}</li>`)}</ul>
     </div>
   </article>`;
 };
@@ -56,7 +57,8 @@ export const vinyl = (p) => html`
     </div>
   </div>`;
 
-export const podCard = (e) => card(e, [`Episode ${e.no}`, `${Math.round(e.duration / 60)} menit`]);
+/* A podcast: its title, then its guest star and length as tags. */
+export const podCard = (e) => card(e, [`${Math.round(e.duration / 60)} menit`]);
 export const plCard = (p) => card(p, [`${p.tracks.length} lagu`, `${Math.round(p.duration / 60)} menit`]);
 
 /** Clicking a card plays it; hovering sends one wave through its picture. */
@@ -114,9 +116,9 @@ const kindTag = (pod) => (pod
   : html`<span class="nl-k nl-k--pl"><i class="nl-g" aria-hidden="true"></i>Playlist</span>`);
 
 // On a channel page every row is an episode of that channel, so the row
-// carries its facts (topic, episode, length) instead of kind and stamp, and
+// carries its facts (topic, release date, length) instead of kind and stamp, and
 // has no way out to the channel it is already on.
-const nlFacts = (e) => html`<div class="nl-m">${e.topic ? html`<span class="nl-k">${TOPICS[e.topic]}</span>` : ''}<ul class="nc-tags nl-f"><li>Episode ${e.no}</li><li>${Math.round(e.duration / 60)} menit</li></ul></div>`;
+const nlFacts = (e) => html`<div class="nl-m">${e.topic ? html`<span class="nl-k">${TOPICS[e.topic]}</span>` : ''}<ul class="nc-tags nl-f"><li><time datetime="${e.released}">${day(e.released)}</time></li><li>${Math.round(e.duration / 60)} menit</li></ul></div>`;
 
 const nlRow = (item, i, inChannel) => {
   const pod = item.kind === 'episode';
@@ -134,7 +136,7 @@ const nlRow = (item, i, inChannel) => {
     <img class="nl-th" src="${photo(item.photo, 160, 160)}" alt="" loading="lazy" />
     <h3 class="nl-t" title="${item.title}">${item.title}</h3>
     <div class="nl-m">${kindTag(pod)}${stamp(item)}</div>
-    <a class="nl-go" href="/${item.channelId}${pod ? '' : '?tab=playlists'}" aria-label="Buka ${item.title} di channel A Wave ${channel(item.channelId)?.short || ''}"><svg viewBox="0 0 18 14" aria-hidden="true" focusable="false"><path d="M0 7H16M10.5 1.5L16 7L10.5 12.5"/></svg></a>
+    <a class="nl-go" href="/${item.channelId}${pod ? '' : '?tab=playlists'}" aria-label="Buka ${item.title} di channel ${channel(item.channelId)?.name || ''}"><svg viewBox="0 0 18 14" aria-hidden="true" focusable="false"><path d="M0 7H16M10.5 1.5L16 7L10.5 12.5"/></svg></a>
     ${waveFilter(`nlt-${item.id}`, 'nc-fx', 1)}
   </li>`;
 };
@@ -156,16 +158,20 @@ export const mountNewList = (root) => {
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const calm = still();
 
-  // The follower: two pictures so the next can fade over the last.
-  let fl = null; let flIn = null; let imgs = []; let disp = null; let turb = null;
+  // The follower: two pictures so the next can fade over the last. A
+  // podcast shows its thumbnail; a playlist its cover, the sleeve with the
+  // vinyl peeking out as on its card.
+  let fl = null; let flIn = null; let imgs = []; let disp = null; let turb = null; let disc = null; let lbl = null;
   if (fine) {
     fl = document.createElement('div');
     fl.className = 'nl-fl';
     fl.setAttribute('aria-hidden', 'true');
-    fl.innerHTML = `<div class="nl-fl-in"><img alt="" /><img alt="" /></div>${waveFilter('nl-wave', 'nl-fx')}`;
+    fl.innerHTML = `<div class="nl-fl-disc"><span class="nc-groove"><span class="nc-lbl"></span></span></div><div class="nl-fl-in"><img alt="" /><img alt="" /></div>${waveFilter('nl-wave', 'nl-fx')}`;
     list.append(fl);
     imgs = $$('img', fl);
     flIn = $('.nl-fl-in', fl);
+    disc = $('.nc-groove', fl);
+    lbl = $('.nc-lbl', fl);
     disp = $('feDisplacementMap', fl);
     turb = $('feTurbulence', fl);
   }
@@ -177,6 +183,10 @@ export const mountNewList = (root) => {
     fl.dataset.kind = pod ? 'pod' : 'pl';
     top = 1 - top;
     imgs[top].src = photo(r.item.photo, pod ? 640 : 480, pod ? 360 : 480);
+    if (!pod) {
+      lbl.style.backgroundImage = `url(${photo(r.item.photo, 240, 240)})`;
+      disc.style.setProperty('--spin', `${(60 / (BPM[r.item.mood] || 104)) * 4}s`);
+    }
     imgs[top].classList.add('on');
     imgs[1 - top].classList.remove('on');
   };
